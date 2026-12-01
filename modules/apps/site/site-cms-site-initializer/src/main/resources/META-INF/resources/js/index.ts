@@ -131,6 +131,10 @@ export {default as TasksQuickFilters} from './main_view/tasks/TasksQuickFilters'
 export {default as VersionHistoryToolbar} from './main_view/version_history/VersionHistoryToolbar';
 export {default as ViewAsset} from './main_view/view_asset/ViewAsset';
 
+// Sidebar
+
+export {default as CMSSidebar} from './sidebar/CMSSidebar';
+
 // Structure Builder
 
 export {default as StructureBuilder} from './structure_builder/components/StructureBuilder';
