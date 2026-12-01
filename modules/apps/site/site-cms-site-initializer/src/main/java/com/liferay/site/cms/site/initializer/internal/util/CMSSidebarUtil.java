@@ -40,16 +40,6 @@ public class CMSSidebarUtil {
 		return Objects.equals(sidebarState, "open");
 	}
 
-	public static boolean isUnifiedSidebar(
-		HttpServletRequest httpServletRequest) {
-
-		if (!isViewMode(httpServletRequest)) {
-			return false;
-		}
-
-		return isUnifiedSidebarLayout(httpServletRequest);
-	}
-
 	public static boolean isUnifiedSidebarLayout(
 		HttpServletRequest httpServletRequest) {
 
@@ -84,6 +74,17 @@ public class CMSSidebarUtil {
 			layoutPageTemplateEntryLocalService.
 				fetchLayoutPageTemplateEntryByPlid(
 					layout.getMasterLayoutPlid());
+
+		if (layoutPageTemplateEntry == null) {
+
+			// The page editor opens a draft of the master page itself.
+
+			layoutPageTemplateEntry =
+				layoutPageTemplateEntryLocalService.
+					fetchLayoutPageTemplateEntryByPlid(
+						layout.isDraftLayout() ? layout.getClassPK() :
+							layout.getPlid());
+		}
 
 		if (layoutPageTemplateEntry == null) {
 			return false;
