@@ -57,7 +57,7 @@
 	&__toolbar {
 		background-color: $toolbarBackgroundColor;
 		border-bottom: solid $toolbarBorderWidth
-			var(--separator-color, $toolbarBorderColor);
+			var(--divider-color, $toolbarBorderColor);
 		height: $toolbarHeight;
 		justify-content: center;
 		margin: 0 auto;

@@ -1,6 +1,6 @@
 .info-panel {
 	.sidebar {
-		border-left: 1px solid $separator-color;
+		border-left: 1px solid $divider-color;
 		box-shadow: none;
 	}
 
@@ -63,7 +63,7 @@
 	}
 
 	.navbar-collapse {
-		border-bottom: 1px solid $separator-color;
+		border-bottom: 1px solid $divider-color;
 	}
 
 	.navigation-bar-light,

@@ -241,7 +241,7 @@ html#{$cadmin-selector} {
 		}
 
 		.control-menu-nav-item-separator:not(:first-child):before {
-			background-color: $cadmin-separator-color;
+			background-color: $cadmin-divider-color;
 			content: '';
 			height: 16px;
 			margin-right: 16px;
