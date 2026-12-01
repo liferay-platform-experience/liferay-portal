@@ -91,8 +91,6 @@ html#{$cadmin-selector} {
 
 	.unified-sidebar {
 		--cadmin-c-slideout-sidebar-width: var(--unified-sidebar-width, 280px);
-		--cadmin-c-slideout-transition-in: all 0.14s ease-out;
-		--cadmin-c-slideout-transition-out: all 0.14s ease-out;
 		--skeleton-shimmer-color: #{$cadmin-light-l1};
 
 		a.nav-link {
