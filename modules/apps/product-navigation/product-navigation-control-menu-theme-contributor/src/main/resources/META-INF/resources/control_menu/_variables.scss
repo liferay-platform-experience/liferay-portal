@@ -33,5 +33,8 @@ $control-menu-level-2-label-color: $cadmin-dark !default;
 $control-menu-level-2-link-color: $cadmin-secondary !default;
 
 $control-menu-nav-item-margin: 4px;
+$control-menu-toggler-padding: calc(
+	var(--unified-sidebar-toggler-reserve) - #{$control-menu-nav-item-margin}
+);
 
 $control-menu-zindex: $admin-panel-zindex - 1 !default;
