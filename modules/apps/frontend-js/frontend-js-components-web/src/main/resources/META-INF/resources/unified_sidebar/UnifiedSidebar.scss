@@ -248,6 +248,12 @@ html#{$cadmin-selector} {
 			flex-grow: 1;
 			min-width: 0;
 		}
+
+		.component-action {
+			margin-inline-start: calc(
+				-0.5 * var(--unified-sidebar-toggler-gap)
+			) !important;
+		}
 	}
 }
 
