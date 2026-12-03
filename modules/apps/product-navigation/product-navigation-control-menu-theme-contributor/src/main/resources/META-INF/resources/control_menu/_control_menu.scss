@@ -329,6 +329,15 @@ html#{$cadmin-selector}:has(.unified-sidebar-toggler) .quick-access-nav {
 	z-index: calc(#{$cadmin-zindex-c-slideout-height-full} + 2);
 }
 
+html#{$cadmin-selector} .cadmin .unified-sidebar-toggler-placeholder {
+	block-size: var(--unified-sidebar-toggler-size);
+	inline-size: var(--unified-sidebar-toggler-size);
+
+	.lexicon-icon {
+		margin-top: 0;
+	}
+}
+
 html#{$cadmin-selector}:has(.unified-sidebar-toggler) {
 	.cadmin .control-menu-level-1 > .container-fluid {
 		@include media-breakpoint-down(md, $cadmin-grid-breakpoints) {
