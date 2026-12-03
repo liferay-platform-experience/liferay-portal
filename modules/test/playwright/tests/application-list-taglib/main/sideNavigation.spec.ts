@@ -3,13 +3,17 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-import {expect, mergeTests} from '@playwright/test';
+import {Locator, expect, mergeTests} from '@playwright/test';
 
 import {globalMenuPagesTest} from '../../../fixtures/globalMenuPagesTest';
 import {isolatedSiteTest} from '../../../fixtures/isolatedSiteTest';
 import {loginTest} from '../../../fixtures/loginTest';
 import {hoverAndExpectToBeVisible} from '../../../utils/hoverAndExpectToBeVisible';
-import {closeProductMenu, openProductMenu} from '../../../utils/productMenu';
+import {
+	closeProductMenu,
+	expectTogglerToKeepItsBox,
+	openProductMenu,
+} from '../../../utils/productMenu';
 import {waitForPageToBeLoaded} from '../../../utils/waitForPageToBeLoaded';
 import {contentDashboardPagesTest} from '../../content-dashboard-web/main/fixtures/contentDashboardPagesTest';
 
@@ -444,34 +448,54 @@ test(
 );
 
 test(
-	'The Control Menu renders the toggle placeholder only while the side navigation is unpinned',
-	{tag: '@LPD-110660'},
+	'The toggle stays in the same place when the side navigation is closed, peeking and pinned',
+	{tag: '@LPD-118568'},
 	async ({globalMenuPage, page}) => {
+		await globalMenuPage.goToControlPanel();
+
 		try {
-			await test.step('A pinned side navigation leaves out the placeholder', async () => {
-				await globalMenuPage.goToControlPanel();
-
-				await openProductMenu(page);
-
-				await expect
-					.poll(async () =>
-						(await page.request.get(page.url())).text()
-					)
-					.not.toContain('product-menu-toast-toggle');
-			});
-
-			await test.step('An unpinned side navigation renders the placeholder', async () => {
-				await closeProductMenu(page);
-
-				await expect
-					.poll(async () =>
-						(await page.request.get(page.url())).text()
-					)
-					.toContain('product-menu-toast-toggle');
-			});
+			await expectTogglerToKeepItsBox(page);
 		}
 		finally {
 			await openProductMenu(page);
 		}
+	}
+);
+
+async function expectFocusWithin(locator: Locator) {
+	await expect
+		.poll(() =>
+			locator.evaluate((element) =>
+				element.contains(document.activeElement)
+			)
+		)
+		.toBe(true);
+}
+
+test(
+	'The toggle comes first in tab order, right before the pinned side navigation',
+	{tag: '@LPD-118568'},
+	async ({globalMenuPage, page}) => {
+		await globalMenuPage.goToControlPanel();
+
+		await closeProductMenu(page);
+
+		await openProductMenu(page);
+
+		await expectFocusWithin(page.getByTestId('sideNavigation'));
+
+		const toggler = page.getByTestId('sideNavigationToggler');
+
+		await toggler.focus();
+
+		await page.keyboard.press('Shift+Tab');
+
+		await expectFocusWithin(page.locator('nav.quick-access-nav'));
+
+		await toggler.focus();
+
+		await page.keyboard.press('Tab');
+
+		await expectFocusWithin(page.getByTestId('sideNavigation'));
 	}
 );
