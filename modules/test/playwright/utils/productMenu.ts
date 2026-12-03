@@ -15,9 +15,9 @@ function isClosed(element: Element) {
 function isPeeking(element: Element) {
 	return (
 		element.classList.contains('c-slideout-show') &&
-		element
-			.querySelector('[data-qa-id="unifiedSidebarHeaderToggler"]')
-			?.getAttribute('aria-expanded') === 'false'
+		document.querySelector<HTMLElement>(
+			'.unified-sidebar-toggler[data-state]'
+		)?.dataset.state === 'peek'
 	);
 }
 
@@ -25,10 +25,14 @@ function isPinned(element: Element) {
 	return (
 		element.classList.contains('open') ||
 		(element.classList.contains('c-slideout-show') &&
-			element
-				.querySelector('[data-qa-id="unifiedSidebarHeaderToggler"]')
-				?.getAttribute('aria-expanded') === 'true')
+			document.querySelector<HTMLElement>(
+				'.unified-sidebar-toggler[data-state]'
+			)?.dataset.state === 'pinned')
 	);
+}
+
+export function getSidebarToggler(page: Page) {
+	return page.locator('[data-qa-id="sideNavigationToggler"]');
 }
 
 export async function openProductMenu(page: Page) {
@@ -42,8 +46,8 @@ export async function openProductMenu(page: Page) {
 
 	const openButton = page
 		.getByLabel('Open Product Menu')
-		.or(page.locator('[data-qa-id="sideNavigationToggler"]'));
-	const pinButton = productMenu.getByRole('button', {
+		.or(getSidebarToggler(page));
+	const pinButton = page.getByRole('button', {
 		exact: true,
 		name: 'Pin Product Menu',
 	});
@@ -96,4 +100,24 @@ export async function closeProductMenu(page: Page) {
 	}).toPass({
 		timeout: 5000,
 	});
+}
+
+export async function expectTogglerToKeepItsBox(page: Page) {
+	const toggler = getSidebarToggler(page);
+
+	await openProductMenu(page);
+
+	const pinnedBox = await toggler.boundingBox();
+
+	await closeProductMenu(page);
+
+	await expect.poll(() => toggler.boundingBox()).toEqual(pinnedBox);
+
+	await toggler.hover();
+
+	await expect(page.getByTestId('sideNavigation')).toHaveClass(
+		/c-slideout-show/
+	);
+
+	await expect.poll(() => toggler.boundingBox()).toEqual(pinnedBox);
 }
