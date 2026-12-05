@@ -6,6 +6,7 @@
 import {
 	IBulkActionItem,
 	IFrontendDataSetProps,
+	IItemsActions,
 } from '@liferay/frontend-data-set-web';
 import React from 'react';
 
@@ -26,6 +27,7 @@ import findResourceType from './findResourceType';
 export default function DesignLibraryAssetsFDSPropsTransformer({
 	additionalProps,
 	bulkActions,
+	itemsActions,
 	...props
 }: IFrontendDataSetProps & {
 	additionalProps?: {resourceTypes?: DesignLibraryResourceType[]};
@@ -125,6 +127,17 @@ export default function DesignLibraryAssetsFDSPropsTransformer({
 			],
 		},
 		hideManagementBarInEmptyState: true,
+		itemsActions: itemsActions?.map((itemAction): IItemsActions => {
+			if (itemAction.data?.id !== 'delete') {
+				return itemAction;
+			}
+
+			return {
+				...itemAction,
+				href: undefined,
+				target: undefined,
+			};
+		}),
 		onActionDropdownItemClick: ({
 			action,
 			event,
@@ -136,9 +149,19 @@ export default function DesignLibraryAssetsFDSPropsTransformer({
 			itemData: DesignAsset;
 			loadData: () => void;
 		}) => {
-			const {module, moduleProps} = action.data;
+			const {errorMessage, id, module, moduleProps} = action.data;
 
-			if (module) {
+			if (id === 'delete') {
+				confirmAndDeleteEntriesAction({
+					confirmationMessage: getDesignAssetsConfirmationMessage([
+						itemData,
+					]),
+					errorMessage,
+					items: [itemData],
+					loadData,
+				});
+			}
+			else if (module) {
 				event?.preventDefault();
 
 				openModuleModal({
