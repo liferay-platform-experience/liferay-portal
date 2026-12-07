@@ -10,6 +10,9 @@ package com.liferay.product.navigation.control.menu.constants;
  */
 public class ProductNavigationControlMenuWebKeys {
 
+	public static final String HIDE_NAVIGATION_SIDEBAR =
+		"HIDE_NAVIGATION_SIDEBAR";
+
 	public static final String HIDE_PORTLET_HEADER = "HIDE_PORTLET_HEADER";
 
 	public static final String PORTLET_TITLE = "PORTLET_TITLE";
