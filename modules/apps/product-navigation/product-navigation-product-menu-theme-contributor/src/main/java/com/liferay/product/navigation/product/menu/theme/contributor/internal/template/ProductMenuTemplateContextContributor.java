@@ -11,6 +11,7 @@ import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.SessionClicks;
 import com.liferay.portal.kernel.util.WebKeys;
+import com.liferay.product.navigation.control.menu.constants.ProductNavigationControlMenuWebKeys;
 import com.liferay.product.navigation.product.menu.helper.ProductNavigationProductMenuHelper;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -43,6 +44,16 @@ public class ProductMenuTemplateContextContributor
 		if (!themeDisplay.isShowControlMenu() ||
 			!_productNavigationProductMenuHelper.isShowProductMenu(
 				httpServletRequest)) {
+
+			return;
+		}
+
+		if (FeatureFlagManagerUtil.isEnabled(
+				themeDisplay.getCompanyId(), "LPD-88120") &&
+			GetterUtil.getBoolean(
+				httpServletRequest.getAttribute(
+					ProductNavigationControlMenuWebKeys.
+						HIDE_NAVIGATION_SIDEBAR))) {
 
 			return;
 		}

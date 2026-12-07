@@ -6,10 +6,13 @@
 package com.liferay.product.navigation.product.menu.web.internal.servlet.taglib;
 
 import com.liferay.petra.reflect.ReflectionUtil;
+import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.servlet.taglib.BaseDynamicInclude;
 import com.liferay.portal.kernel.servlet.taglib.DynamicInclude;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
+import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.WebKeys;
+import com.liferay.product.navigation.control.menu.constants.ProductNavigationControlMenuWebKeys;
 import com.liferay.product.navigation.product.menu.constants.ProductNavigationProductMenuPortletKeys;
 import com.liferay.product.navigation.product.menu.helper.ProductNavigationProductMenuHelper;
 import com.liferay.taglib.portletext.RuntimeTag;
@@ -48,6 +51,16 @@ public class ProductMenuBodyTopDynamicInclude extends BaseDynamicInclude {
 		if (!themeDisplay.isShowControlMenu() ||
 			!_productNavigationProductMenuHelper.isShowProductMenu(
 				httpServletRequest)) {
+
+			return;
+		}
+
+		if (FeatureFlagManagerUtil.isEnabled(
+				themeDisplay.getCompanyId(), "LPD-88120") &&
+			GetterUtil.getBoolean(
+				httpServletRequest.getAttribute(
+					ProductNavigationControlMenuWebKeys.
+						HIDE_NAVIGATION_SIDEBAR))) {
 
 			return;
 		}
