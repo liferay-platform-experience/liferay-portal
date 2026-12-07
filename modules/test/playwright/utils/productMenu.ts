@@ -102,6 +102,14 @@ export async function closeProductMenu(page: Page) {
 	});
 }
 
+export async function expectProductMenuToBePinned(page: Page) {
+	const productMenu = page
+		.getByLabel('Product Menu', {exact: true})
+		.or(page.getByTestId('sideNavigation'));
+
+	await expect.poll(() => productMenu.evaluate(isPinned)).toBeTruthy();
+}
+
 export async function expectTogglerToKeepItsBox(page: Page) {
 	const toggler = getSidebarToggler(page);
 

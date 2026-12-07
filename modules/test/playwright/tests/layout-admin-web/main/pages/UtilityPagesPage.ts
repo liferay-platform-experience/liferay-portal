@@ -159,6 +159,14 @@ export class UtilityPagesPage {
 			.waitFor();
 	}
 
+	async goToViewMode() {
+		const url = new URL(this.page.url());
+
+		url.searchParams.set('p_l_mode', 'view');
+
+		await this.page.goto(url.toString());
+	}
+
 	async makeACopy(name: string) {
 		this.page.once('dialog', (dialog) => {
 			dialog.accept().catch(() => {});
