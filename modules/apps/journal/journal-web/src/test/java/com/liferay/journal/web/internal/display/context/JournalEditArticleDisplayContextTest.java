@@ -29,12 +29,14 @@ import com.liferay.portal.kernel.module.service.Snapshot;
 import com.liferay.portal.kernel.portlet.LiferayPortletResponse;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
+import com.liferay.portal.kernel.theme.PortletDisplay;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
+import com.liferay.product.navigation.control.menu.constants.ProductNavigationControlMenuWebKeys;
 
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -412,6 +414,45 @@ public class JournalEditArticleDisplayContextTest {
 			_httpServletRequest, Mockito.never()
 		).getParameter(
 			"showSelectFolder"
+		);
+	}
+
+	@Test
+	public void testSetViewAttributes() {
+		_journalEditArticleDisplayContext =
+			new JournalEditArticleDisplayContext(
+				_httpServletRequest, _liferayPortletResponse, null, null, null,
+				null);
+
+		Mockito.verify(
+			_httpServletRequest, Mockito.never()
+		).setAttribute(
+			ProductNavigationControlMenuWebKeys.HIDE_NAVIGATION_SIDEBAR,
+			Boolean.TRUE
+		);
+
+		Mockito.when(
+			_httpServletRequest.getParameter("showHeader")
+		).thenReturn(
+			"true"
+		);
+
+		Mockito.when(
+			_themeDisplay.getPortletDisplay()
+		).thenReturn(
+			new PortletDisplay()
+		);
+
+		_journalEditArticleDisplayContext =
+			new JournalEditArticleDisplayContext(
+				_httpServletRequest, _liferayPortletResponse, null, null, null,
+				null);
+
+		Mockito.verify(
+			_httpServletRequest, Mockito.times(1)
+		).setAttribute(
+			ProductNavigationControlMenuWebKeys.HIDE_NAVIGATION_SIDEBAR,
+			Boolean.TRUE
 		);
 	}
 

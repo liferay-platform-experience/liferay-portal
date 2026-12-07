@@ -33,6 +33,7 @@ import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
 import com.liferay.product.navigation.control.menu.ProductNavigationControlMenuEntry;
+import com.liferay.product.navigation.control.menu.constants.ProductNavigationControlMenuWebKeys;
 
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -71,6 +72,45 @@ public class
 	public void testIsShowWithDesignLibraryAdminAccessInControlPanelPermission()
 		throws Exception {
 
+		_addDesignLibraryAdminRoleUser();
+
+		Assert.assertTrue(
+			_productNavigationControlMenuEntry.isShow(
+				_getHttpServletRequest(
+					PermissionCheckerFactoryUtil.create(_user), _user)));
+	}
+
+	@FeatureFlag("LPD-57283")
+	@Test
+	@TestInfo("LPD-118570")
+	public void testIsShowWithHideNavigationSidebar() throws Exception {
+		_addDesignLibraryAdminRoleUser();
+
+		HttpServletRequest httpServletRequest = _getHttpServletRequest(
+			PermissionCheckerFactoryUtil.create(_user), _user);
+
+		Assert.assertTrue(
+			_productNavigationControlMenuEntry.isShow(httpServletRequest));
+
+		httpServletRequest.setAttribute(
+			ProductNavigationControlMenuWebKeys.HIDE_NAVIGATION_SIDEBAR,
+			Boolean.TRUE);
+
+		Assert.assertFalse(
+			_productNavigationControlMenuEntry.isShow(httpServletRequest));
+	}
+
+	@FeatureFlag("LPD-57283")
+	@Test
+	@TestInfo("LPD-116830")
+	public void testIsShowWithoutPermissions() throws Exception {
+		Assert.assertFalse(
+			_productNavigationControlMenuEntry.isShow(
+				_getHttpServletRequest(
+					PermissionCheckerFactoryUtil.create(_user), _user)));
+	}
+
+	private void _addDesignLibraryAdminRoleUser() throws Exception {
 		_role = RoleTestUtil.addRole(
 			RandomTestUtil.randomString(), RoleConstants.TYPE_REGULAR,
 			DesignLibraryAdminPortletKeys.DESIGN_LIBRARY_ADMIN,
@@ -84,21 +124,6 @@ public class
 			ActionKeys.VIEW_CONTROL_PANEL);
 
 		_userLocalService.addRoleUser(_role.getRoleId(), _user);
-
-		Assert.assertTrue(
-			_productNavigationControlMenuEntry.isShow(
-				_getHttpServletRequest(
-					PermissionCheckerFactoryUtil.create(_user), _user)));
-	}
-
-	@FeatureFlag("LPD-57283")
-	@Test
-	@TestInfo("LPD-116830")
-	public void testIsShowWithoutPermissions() throws Exception {
-		Assert.assertFalse(
-			_productNavigationControlMenuEntry.isShow(
-				_getHttpServletRequest(
-					PermissionCheckerFactoryUtil.create(_user), _user)));
 	}
 
 	private HttpServletRequest _getHttpServletRequest(
