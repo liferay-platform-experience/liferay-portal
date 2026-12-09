@@ -33,6 +33,7 @@ import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
+import com.liferay.product.navigation.control.menu.constants.ProductNavigationControlMenuWebKeys;
 
 import jakarta.servlet.RequestDispatcher;
 import jakarta.servlet.ServletContext;
@@ -180,6 +181,13 @@ public class UtilityLayoutTypeController extends BaseLayoutTypeControllerImpl {
 					LayoutUtilityPageEntry.class.getName());
 				httpServletRequest.setAttribute(
 					ContentPageEditorWebKeys.CLASS_PK, layout.getPlid());
+
+				if (layoutMode.equals(Constants.EDIT)) {
+					httpServletRequest.setAttribute(
+						ProductNavigationControlMenuWebKeys.
+							HIDE_NAVIGATION_SIDEBAR,
+						Boolean.TRUE);
+				}
 
 				addAttributes(httpServletRequest);
 
