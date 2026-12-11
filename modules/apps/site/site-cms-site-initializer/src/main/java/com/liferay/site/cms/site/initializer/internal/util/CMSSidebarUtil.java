@@ -75,6 +75,15 @@ public class CMSSidebarUtil {
 					layout.getMasterLayoutPlid());
 
 		if (layoutPageTemplateEntry == null) {
+			long publishedPlid =
+				layout.isDraftLayout() ? layout.getClassPK() : layout.getPlid();
+
+			layoutPageTemplateEntry =
+				layoutPageTemplateEntryLocalService.
+					fetchLayoutPageTemplateEntryByPlid(publishedPlid);
+		}
+
+		if (layoutPageTemplateEntry == null) {
 			return false;
 		}
 
