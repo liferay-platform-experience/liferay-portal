@@ -9,6 +9,7 @@ import com.liferay.application.list.PanelAppRegistry;
 import com.liferay.portal.kernel.module.service.Snapshot;
 import com.liferay.product.navigation.control.menu.util.ProductNavigationControlMenuCategoryRegistry;
 import com.liferay.product.navigation.control.menu.util.ProductNavigationControlMenuEntryRegistry;
+import com.liferay.product.navigation.personal.menu.configuration.PersonalMenuConfigurationRegistry;
 
 import jakarta.servlet.ServletContext;
 
@@ -19,6 +20,12 @@ public class ServletContextUtil {
 
 	public static PanelAppRegistry getPanelAppRegistry() {
 		return _panelAppRegistrySnapshot.get();
+	}
+
+	public static PersonalMenuConfigurationRegistry
+		getPersonalMenuConfigurationRegistry() {
+
+		return _personalMenuConfigurationRegistrySnapshot.get();
 	}
 
 	public static ProductNavigationControlMenuCategoryRegistry
@@ -39,6 +46,9 @@ public class ServletContextUtil {
 
 	private static final Snapshot<PanelAppRegistry> _panelAppRegistrySnapshot =
 		new Snapshot<>(ServletContextUtil.class, PanelAppRegistry.class);
+	private static final Snapshot<PersonalMenuConfigurationRegistry>
+		_personalMenuConfigurationRegistrySnapshot = new Snapshot<>(
+			ServletContextUtil.class, PersonalMenuConfigurationRegistry.class);
 	private static final Snapshot<ProductNavigationControlMenuCategoryRegistry>
 		_productNavigationControlMenuCategoryRegistrySnapshot = new Snapshot<>(
 			ServletContextUtil.class,
