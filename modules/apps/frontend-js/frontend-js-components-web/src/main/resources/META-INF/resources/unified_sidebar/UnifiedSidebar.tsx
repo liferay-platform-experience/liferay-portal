@@ -10,6 +10,9 @@ import {IPortalBaseProps} from '@clayui/shared';
 import {sub} from 'frontend-js-web';
 import React, {useRef} from 'react';
 
+import UnifiedSidebarPersonalMenu, {
+	UnifiedSidebarPersonalMenuProps,
+} from './UnifiedSidebarPersonalMenu';
 import {useUnifiedSidebarPeek} from './useUnifiedSidebarPeek';
 
 import './UnifiedSidebar.scss';
@@ -32,6 +35,7 @@ export interface UnifiedSidebarProps {
 	onBack?: () => void;
 	onOpenChange?: (open: boolean) => void;
 	open?: boolean;
+	personalMenu?: UnifiedSidebarPersonalMenuProps;
 	testId?: string;
 }
 
@@ -52,6 +56,7 @@ export default function UnifiedSidebar({
 	onBack,
 	onOpenChange,
 	open = false,
+	personalMenu,
 	testId = 'unified-sidebar',
 }: UnifiedSidebarProps) {
 	const internalContainerRef = useRef<HTMLElement>(null);
@@ -142,6 +147,15 @@ export default function UnifiedSidebar({
 			</SidePanel.Header>
 
 			{children}
+
+			{personalMenu && (
+				<SidePanel.Footer className="unified-sidebar-footer">
+					<UnifiedSidebarPersonalMenu
+						{...personalMenu}
+						visible={open || peek}
+					/>
+				</SidePanel.Footer>
+			)}
 		</SidePanel>
 	);
 }
