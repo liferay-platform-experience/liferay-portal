@@ -22,6 +22,19 @@ const DEFAULT_PROPS = {
 	onOpenChange: () => {},
 };
 
+const PERSONAL_MENU = {
+	color: 3,
+	isImpersonated: false,
+	itemsURL: '/items-url',
+	notificationsCount: 0,
+	showColorSchemeButton: false,
+	userName: 'Test Test',
+};
+
+const fetchMock = fetch as unknown as {
+	mockResponseOnce: (body: string) => void;
+};
+
 describe('UnifiedSidebar', () => {
 	it('renders the label', () => {
 		render(<UnifiedSidebar {...DEFAULT_PROPS} />);
@@ -141,6 +154,36 @@ describe('UnifiedSidebar', () => {
 
 			expect(onOpenChange).not.toHaveBeenCalled();
 		});
+	});
+
+	it('renders the personal menu in the footer and closes it with the sidebar', async () => {
+		fetchMock.mockResponseOnce(JSON.stringify([]));
+
+		const {rerender} = render(
+			<UnifiedSidebar
+				{...DEFAULT_PROPS}
+				open
+				personalMenu={PERSONAL_MENU}
+			/>
+		);
+
+		const trigger = screen.getByRole('button', {name: /x-user-profile/});
+
+		expect(trigger.closest('.sidebar-footer')).toBeInTheDocument();
+
+		await userEvent.click(trigger);
+
+		expect(trigger).toHaveAttribute('aria-expanded', 'true');
+
+		rerender(
+			<UnifiedSidebar
+				{...DEFAULT_PROPS}
+				open={false}
+				personalMenu={PERSONAL_MENU}
+			/>
+		);
+
+		expect(trigger).toHaveAttribute('aria-expanded', 'false');
 	});
 
 	it('unpins the pinned sidebar from its header toggle', async () => {
