@@ -47,6 +47,7 @@ import com.liferay.portal.kernel.util.PortletKeys;
 import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
+import com.liferay.product.navigation.control.menu.constants.ProductNavigationControlMenuWebKeys;
 
 import jakarta.servlet.RequestDispatcher;
 import jakarta.servlet.ServletContext;
@@ -252,6 +253,13 @@ public class DisplayPageLayoutTypeController
 					httpServletRequest.setAttribute(
 						ContentPageEditorWebKeys.CLASS_PK,
 						layoutPageTemplateEntry.getLayoutPageTemplateEntryId());
+				}
+
+				if (layoutMode.equals(Constants.EDIT)) {
+					httpServletRequest.setAttribute(
+						ProductNavigationControlMenuWebKeys.
+							HIDE_NAVIGATION_SIDEBAR,
+						Boolean.TRUE);
 				}
 
 				addAttributes(httpServletRequest);

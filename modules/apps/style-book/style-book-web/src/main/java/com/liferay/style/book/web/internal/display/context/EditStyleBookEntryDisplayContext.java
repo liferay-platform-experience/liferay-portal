@@ -67,6 +67,7 @@ import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
+import com.liferay.product.navigation.control.menu.constants.ProductNavigationControlMenuWebKeys;
 import com.liferay.segments.service.SegmentsExperienceLocalServiceUtil;
 import com.liferay.style.book.constants.StyleBookConstants;
 import com.liferay.style.book.model.StyleBookEntry;
@@ -764,6 +765,10 @@ public class EditStyleBookEntryDisplayContext {
 		portletDisplay.setShowBackIcon(true);
 		portletDisplay.setURLBack(_getRedirect());
 		portletDisplay.setURLBackTitle(portletDisplay.getPortletDisplayName());
+
+		_httpServletRequest.setAttribute(
+			ProductNavigationControlMenuWebKeys.HIDE_NAVIGATION_SIDEBAR,
+			Boolean.TRUE);
 
 		_renderResponse.setTitle(_getStyleBookEntryTitle());
 	}

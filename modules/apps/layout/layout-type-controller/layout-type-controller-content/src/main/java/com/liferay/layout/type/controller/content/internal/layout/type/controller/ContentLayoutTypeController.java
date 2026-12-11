@@ -37,6 +37,7 @@ import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
+import com.liferay.product.navigation.control.menu.constants.ProductNavigationControlMenuWebKeys;
 import com.liferay.segments.model.SegmentsExperience;
 import com.liferay.segments.service.SegmentsExperienceLocalService;
 
@@ -262,6 +263,15 @@ public class ContentLayoutTypeController extends BaseLayoutTypeControllerImpl {
 			else {
 				_addContentPageEditorAttributes(
 					httpServletRequest, layout, layoutMode);
+
+				if (layoutMode.equals(Constants.EDIT) ||
+					layoutMode.equals(Constants.HISTORY)) {
+
+					httpServletRequest.setAttribute(
+						ProductNavigationControlMenuWebKeys.
+							HIDE_NAVIGATION_SIDEBAR,
+						Boolean.TRUE);
+				}
 
 				addAttributes(httpServletRequest);
 

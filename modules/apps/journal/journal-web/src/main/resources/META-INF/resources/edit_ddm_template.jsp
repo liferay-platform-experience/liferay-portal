@@ -22,6 +22,8 @@ portletDisplay.setShowBackIcon(true);
 portletDisplay.setURLBack(journalEditDDMTemplateDisplayContext.getRedirect());
 portletDisplay.setURLBackTitle(portletDisplay.getPortletDisplayName());
 
+request.setAttribute(ProductNavigationControlMenuWebKeys.HIDE_NAVIGATION_SIDEBAR, Boolean.TRUE);
+
 renderResponse.setTitle(journalEditDDMTemplateDisplayContext.getTitle());
 %>
 

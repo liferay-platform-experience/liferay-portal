@@ -11,6 +11,7 @@ import com.liferay.portal.kernel.util.SessionClicks;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.test.rule.FeatureFlag;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
+import com.liferay.product.navigation.control.menu.constants.ProductNavigationControlMenuWebKeys;
 import com.liferay.product.navigation.product.menu.helper.ProductNavigationProductMenuHelper;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -121,6 +122,38 @@ public class ProductMenuTemplateContextContributorTest {
 			contextObjects.get("bodyCssClass"));
 		Assert.assertEquals(
 			"open", contextObjects.get("liferay_product_menu_state"));
+	}
+
+	@FeatureFlag("LPD-88120")
+	@Test
+	public void testPrepareWhenNavigationSidebarIsHidden() {
+		_hideNavigationSidebar();
+
+		Map<String, Object> contextObjects = _prepare();
+
+		Assert.assertNull(contextObjects.get("bodyCssClass"));
+		Assert.assertNull(contextObjects.get("liferay_product_menu_state"));
+	}
+
+	@FeatureFlag(enable = false, value = "LPD-88120")
+	@Test
+	public void testPrepareWhenNavigationSidebarIsHiddenAndFeatureFlagIsDisabled() {
+		_hideNavigationSidebar();
+
+		Map<String, Object> contextObjects = _prepare();
+
+		Assert.assertEquals("", contextObjects.get("bodyCssClass"));
+		Assert.assertEquals(
+			"closed", contextObjects.get("liferay_product_menu_state"));
+	}
+
+	private void _hideNavigationSidebar() {
+		Mockito.when(
+			_httpServletRequest.getAttribute(
+				ProductNavigationControlMenuWebKeys.HIDE_NAVIGATION_SIDEBAR)
+		).thenReturn(
+			Boolean.TRUE
+		);
 	}
 
 	private Map<String, Object> _prepare() {

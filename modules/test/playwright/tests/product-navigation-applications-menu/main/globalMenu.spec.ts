@@ -10,10 +10,13 @@ import {featureFlagsTest} from '../../../fixtures/featureFlagsTest';
 import {globalMenuPagesTest} from '../../../fixtures/globalMenuPagesTest';
 import {isolatedSiteTest} from '../../../fixtures/isolatedSiteTest';
 import {loginTest} from '../../../fixtures/loginTest';
+import {styleBookPageTest} from '../../../fixtures/styleBookPageTest';
+import {versionHistoryPagesTest} from '../../../fixtures/versionHistoryPagesTest';
 import {PagesAdminPage} from '../../../pages/layout-admin-web/PagesAdminPage';
 import getRandomString from '../../../utils/getRandomString';
 import {openProductMenu} from '../../../utils/productMenu';
 import {StagingPage} from '../../export-import-web/main/pages/StagingPage';
+import {journalPagesTest} from '../../journal-web/main/fixtures/journalPagesTest';
 import getPageDefinition from '../../layout-content-page-editor-web/main/utils/getPageDefinition';
 
 const test = mergeTests(apiHelpersTest, globalMenuPagesTest, loginTest());
@@ -22,8 +25,12 @@ const siteTest = mergeTests(
 	test,
 	isolatedSiteTest,
 	featureFlagsTest({
+		'LPD-10622': {enabled: true},
 		'LPS-178052': {enabled: true},
-	})
+	}),
+	journalPagesTest,
+	styleBookPageTest,
+	versionHistoryPagesTest
 );
 
 test(
@@ -137,8 +144,16 @@ test(
 
 siteTest(
 	'It displays Global Menu and User Avatar in correct locations',
-	{tag: '@LPD-66980'},
-	async ({apiHelpers, globalMenuPage, page, site}) => {
+	{tag: ['@LPD-118570', '@LPD-66980']},
+	async ({
+		apiHelpers,
+		globalMenuPage,
+		journalEditArticlePage,
+		page,
+		site,
+		styleBooksPage,
+		versionHistoryPage,
+	}) => {
 		const controlMenu = page.locator('.control-menu');
 
 		async function expectGlobalMenuToBeInControlMenu() {
@@ -161,6 +176,12 @@ siteTest(
 					.locator('.portlet-user-personal-bar')
 					.getByTestId('userPersonalMenu')
 			).toBeVisible();
+		}
+
+		async function expectUserAvatarToBeVisible() {
+			await expect(
+				page.getByTestId('userPersonalMenu').locator('visible=true')
+			).toHaveCount(1);
 		}
 
 		const {sitePage, sitePageName} = await siteTest.step(
@@ -193,6 +214,45 @@ siteTest(
 			await expectGlobalMenuToBeHidden();
 			await expectUserAvatarToBeInNavigationBar();
 		});
+
+		await siteTest.step('Assert locations in page history', async () => {
+			const historyLayout =
+				await apiHelpers.jsonWebServicesLayout.addLayout({
+					groupId: String(site.id),
+					options: {publish: false, type: 'content'},
+					title: getRandomString(),
+				});
+
+			await versionHistoryPage.goto(historyLayout, site.friendlyUrlPath);
+
+			await expect(versionHistoryPage.versionList).toBeVisible();
+
+			await expectGlobalMenuToBeHidden();
+		});
+
+		await siteTest.step(
+			'Assert locations in style book editor',
+			async () => {
+				await styleBooksPage.goto(site.friendlyUrlPath);
+
+				await styleBooksPage.create(getRandomString());
+
+				await expectGlobalMenuToBeHidden();
+				await expectUserAvatarToBeVisible();
+			}
+		);
+
+		await siteTest.step(
+			'Assert locations in web content editor',
+			async () => {
+				await journalEditArticlePage.goto({
+					siteUrl: site.friendlyUrlPath,
+				});
+
+				await expectGlobalMenuToBeHidden();
+				await expectUserAvatarToBeVisible();
+			}
+		);
 
 		await siteTest.step('Assert locations in site page', async () => {
 			await page.goto(

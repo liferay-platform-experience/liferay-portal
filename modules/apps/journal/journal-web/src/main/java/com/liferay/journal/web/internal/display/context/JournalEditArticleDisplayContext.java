@@ -99,6 +99,7 @@ import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
+import com.liferay.product.navigation.control.menu.constants.ProductNavigationControlMenuWebKeys;
 import com.liferay.site.item.selector.SiteItemSelectorCriterion;
 import com.liferay.site.manager.RecentGroupManager;
 
@@ -1497,6 +1498,10 @@ public class JournalEditArticleDisplayContext {
 					"groupId", _article.getGroupId()
 				).buildString());
 		}
+
+		_httpServletRequest.setAttribute(
+			ProductNavigationControlMenuWebKeys.HIDE_NAVIGATION_SIDEBAR,
+			Boolean.TRUE);
 
 		if (_liferayPortletResponse instanceof RenderResponse) {
 			RenderResponse renderResponse =

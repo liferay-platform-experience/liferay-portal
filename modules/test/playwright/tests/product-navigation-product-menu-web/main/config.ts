@@ -6,4 +6,7 @@
 export const config = {
 	name: 'product-navigation-product-menu-web.main',
 	testDir: 'tests/product-navigation-product-menu-web/main',
+	use: {
+		testIdAttribute: 'data-qa-id',
+	},
 };
