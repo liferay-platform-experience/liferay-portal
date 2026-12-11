@@ -76,13 +76,9 @@ public class CMSSidebarFragmentUpgradeProcessTest {
 
 		Assert.assertEquals(layouts.toString(), 4, layouts.size());
 
-		// The site initializer adds the CMS sidebar fragment
-
 		for (Layout layout : layouts) {
 			_assertCMSSidebarFragmentEntryLink(layout);
 		}
-
-		// Upgrading adds the CMS sidebar fragment where it is missing
 
 		for (Layout layout : layouts) {
 			_deleteCMSSidebarFragmentEntryLinks(layout);
@@ -96,8 +92,6 @@ public class CMSSidebarFragmentUpgradeProcessTest {
 		for (Layout layout : layouts) {
 			_assertCMSSidebarFragmentEntryLink(layout);
 		}
-
-		// Upgrading a second time does not add the CMS sidebar fragment again
 
 		upgradeProcess.upgrade();
 
