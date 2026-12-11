@@ -84,3 +84,26 @@ export function FocusOnSpecificElement() {
 		</>
 	);
 }
+export function KeepUsableOutside() {
+	const [active, setActive] = useState(false);
+	const toggleButtonRef = useRef<HTMLButtonElement>(null);
+
+	return (
+		<>
+			<ClayButton
+				onClick={() => setActive(!active)}
+				ref={toggleButtonRef}
+			>
+				{active ? 'Deactivate trap' : 'Activate trap'}
+			</ClayButton>
+
+			<FocusTrap active={active} keepUsableOutside={[toggleButtonRef]}>
+				<ClayCard className="mt-4 p-4">
+					<ClayButton displayType="link">Button 1</ClayButton>
+
+					<ClayButton displayType="link">Button 2</ClayButton>
+				</ClayCard>
+			</FocusTrap>
+		</>
+	);
+}
