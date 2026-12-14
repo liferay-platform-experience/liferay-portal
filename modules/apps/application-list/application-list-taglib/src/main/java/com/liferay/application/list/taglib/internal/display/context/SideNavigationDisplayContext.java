@@ -113,6 +113,17 @@ public class SideNavigationDisplayContext {
 		).build();
 	}
 
+	public String getSkeletonId() {
+		if ((_panelCategory != null) &&
+			Objects.equals(
+				_panelCategory.getKey(), PanelCategoryKeys.CONTROL_PANEL)) {
+
+			return "unified-sidebar-control-panel";
+		}
+
+		return "unified-sidebar";
+	}
+
 	public boolean isVisible() {
 		String state = SessionClicks.get(
 			_httpServletRequest, _SESSION_KEY_SIDEBAR_STATE, "closed");

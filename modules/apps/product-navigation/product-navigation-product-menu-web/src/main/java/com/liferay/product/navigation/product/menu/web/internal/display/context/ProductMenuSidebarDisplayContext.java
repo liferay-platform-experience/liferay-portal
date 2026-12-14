@@ -140,6 +140,14 @@ public class ProductMenuSidebarDisplayContext {
 		).build();
 	}
 
+	public String getSkeletonId() throws Exception {
+		if (_isShowPageTree() && _isPageTreeVisible()) {
+			return "unified-sidebar-page-tree";
+		}
+
+		return "unified-sidebar-site";
+	}
+
 	public boolean isVisible() {
 		String state = SessionClicks.get(
 			_httpServletRequest, _SESSION_KEY_SIDEBAR_STATE, "closed");
