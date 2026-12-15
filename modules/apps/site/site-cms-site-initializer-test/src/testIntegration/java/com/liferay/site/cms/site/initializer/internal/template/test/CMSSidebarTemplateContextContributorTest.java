@@ -9,6 +9,7 @@ import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.layout.page.template.model.LayoutPageTemplateEntry;
 import com.liferay.layout.page.template.service.LayoutPageTemplateEntryLocalService;
 import com.liferay.layout.test.util.LayoutTestUtil;
+import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.model.Layout;
@@ -26,6 +27,7 @@ import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.Constants;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.SessionClicks;
+import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.test.rule.FeatureFlag;
 import com.liferay.portal.test.rule.Inject;
@@ -58,8 +60,6 @@ public class CMSSidebarTemplateContextContributorTest {
 
 	@Before
 	public void setUp() throws Exception {
-		_bodyCssClass = RandomTestUtil.randomString();
-
 		_group = _groupLocalService.getGroup(
 			TestPropsValues.getCompanyId(), GroupConstants.CMS);
 
@@ -71,42 +71,47 @@ public class CMSSidebarTemplateContextContributorTest {
 	@FeatureFlag("LPD-88120")
 	@Test
 	public void testPrepare() throws Exception {
-		Assert.assertEquals(
-			_bodyCssClass, _prepare(_getMockHttpServletRequest()));
+		_testPrepare(_getMockHttpServletRequest(false), StringPool.BLANK);
+		_testPrepare(
+			_getMockHttpServletRequest(true), "cms-unified-sidebar-enabled");
+
+		_setMasterLayout("cms-basic-master");
+
+		_testPrepare(
+			_getMockHttpServletRequest(true), "cms-unified-sidebar-enabled");
 
 		_setMasterLayout("cms-master");
 
 		MockHttpServletRequest mockHttpServletRequest =
-			_getMockHttpServletRequest();
+			_getMockHttpServletRequest(true);
 
-		Assert.assertEquals(
-			_bodyCssClass + " cms-unified-sidebar",
-			_prepare(mockHttpServletRequest));
+		_testPrepare(
+			mockHttpServletRequest,
+			"cms-unified-sidebar-enabled cms-unified-sidebar");
 
 		SessionClicks.put(
 			mockHttpServletRequest, "com.liferay.application.list_sidebarState",
 			"open");
 
-		Assert.assertEquals(
-			_bodyCssClass + " cms-unified-sidebar cms-sidebar-open",
-			_prepare(mockHttpServletRequest));
+		_testPrepare(
+			mockHttpServletRequest,
+			"cms-unified-sidebar-enabled cms-unified-sidebar cms-sidebar-open");
 
 		mockHttpServletRequest.setParameter("p_l_mode", Constants.EDIT);
 
-		Assert.assertEquals(
-			_bodyCssClass + " cms-unified-sidebar-edit",
-			_prepare(mockHttpServletRequest));
+		_testPrepare(
+			mockHttpServletRequest,
+			"cms-unified-sidebar-enabled cms-unified-sidebar-edit");
 	}
 
 	@Test
 	public void testPrepareWithoutFeatureFlag() throws Exception {
 		_setMasterLayout("cms-master");
 
-		Assert.assertEquals(
-			_bodyCssClass, _prepare(_getMockHttpServletRequest()));
+		_testPrepare(_getMockHttpServletRequest(true), StringPool.BLANK);
 	}
 
-	private MockHttpServletRequest _getMockHttpServletRequest()
+	private MockHttpServletRequest _getMockHttpServletRequest(boolean signedIn)
 		throws Exception {
 
 		MockHttpServletRequest mockHttpServletRequest =
@@ -118,24 +123,13 @@ public class CMSSidebarTemplateContextContributorTest {
 			_companyLocalService.getCompany(TestPropsValues.getCompanyId()));
 		themeDisplay.setLayout(_layout);
 		themeDisplay.setScopeGroupId(_group.getGroupId());
-		themeDisplay.setSignedIn(true);
+		themeDisplay.setSignedIn(signedIn);
 		themeDisplay.setUser(_user);
 
 		mockHttpServletRequest.setAttribute(
 			WebKeys.THEME_DISPLAY, themeDisplay);
 
 		return mockHttpServletRequest;
-	}
-
-	private String _prepare(MockHttpServletRequest mockHttpServletRequest) {
-		Map<String, Object> contextObjects = HashMapBuilder.<String, Object>put(
-			"bodyCssClass", _bodyCssClass
-		).build();
-
-		_templateContextContributor.prepare(
-			contextObjects, mockHttpServletRequest);
-
-		return (String)contextObjects.get("bodyCssClass");
 	}
 
 	private void _setMasterLayout(String layoutPageTemplateEntryKey)
@@ -151,7 +145,23 @@ public class CMSSidebarTemplateContextContributorTest {
 			layoutPageTemplateEntry.getExternalReferenceCode(), null);
 	}
 
-	private String _bodyCssClass;
+	private void _testPrepare(
+		MockHttpServletRequest mockHttpServletRequest, String cssClass) {
+
+		String bodyCSSClass = RandomTestUtil.randomString();
+
+		Map<String, Object> contextObjects = HashMapBuilder.<String, Object>put(
+			"bodyCssClass", bodyCSSClass
+		).build();
+
+		_templateContextContributor.prepare(
+			contextObjects, mockHttpServletRequest);
+
+		Assert.assertEquals(
+			Validator.isNull(cssClass) ? bodyCSSClass :
+				bodyCSSClass + StringPool.SPACE + cssClass,
+			contextObjects.get("bodyCssClass"));
+	}
 
 	@Inject
 	private CompanyLocalService _companyLocalService;

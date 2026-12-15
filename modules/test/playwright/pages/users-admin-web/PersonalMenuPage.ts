@@ -44,6 +44,7 @@ export class PersonalMenuPage {
 	readonly regionSelect: Locator;
 	readonly screenNameInput: Locator;
 	readonly selectSiteHeading: Locator;
+	readonly sidebarAvatar: Locator;
 	readonly siteIframeCard: Locator;
 	readonly street1Input: Locator;
 	readonly uploadImageDoneButton: Locator;
@@ -135,6 +136,9 @@ export class PersonalMenuPage {
 		this.selectSiteHeading = page.getByRole('heading', {
 			name: 'Select Site',
 		});
+		this.sidebarAvatar = page
+			.locator('.unified-sidebar')
+			.getByTitle('User Profile Menu');
 		this.siteIframeCard = page
 			.frameLocator('iframe')
 			.locator('.card')

@@ -149,12 +149,6 @@ siteTest(
 			await expect(page.getByTestId('globalMenu')).toBeHidden();
 		}
 
-		async function expectUserAvatarToBeInControlMenu() {
-			await expect(
-				controlMenu.getByTestId('userPersonalMenu')
-			).toBeVisible();
-		}
-
 		async function expectUserAvatarToBeInNavigationBar() {
 			await expect(
 				page
@@ -184,7 +178,6 @@ siteTest(
 			await pagesAdminPage.goto(site.friendlyUrlPath);
 
 			await expectGlobalMenuToBeInControlMenu();
-			await expectUserAvatarToBeInControlMenu();
 		});
 
 		await siteTest.step('Assert locations in page editor', async () => {
@@ -200,14 +193,12 @@ siteTest(
 			);
 
 			await expectGlobalMenuToBeInControlMenu();
-			await expectUserAvatarToBeInNavigationBar();
 		});
 
 		await siteTest.step('Assert locations in sites admin', async () => {
 			await globalMenuPage.goToControlPanel('Sites');
 
 			await expectGlobalMenuToBeInControlMenu();
-			await expectUserAvatarToBeInControlMenu();
 		});
 
 		await siteTest.step('Assert locations in staging page', async () => {
