@@ -30,27 +30,31 @@ public class CMSSidebarTemplateContextContributor
 		Map<String, Object> contextObjects,
 		HttpServletRequest httpServletRequest) {
 
-		if (!CMSSidebarUtil.isUnifiedSidebarLayout(httpServletRequest)) {
+		if (!CMSSidebarUtil.isUnifiedSidebarEnabled(httpServletRequest)) {
 			return;
 		}
 
-		String cssClass = GetterUtil.getString(
-			contextObjects.get("bodyCssClass"));
+		contextObjects.put(
+			"bodyCssClass",
+			GetterUtil.getString(contextObjects.get("bodyCssClass")) + " " +
+				_getCSSClass(httpServletRequest));
+	}
+
+	private String _getCSSClass(HttpServletRequest httpServletRequest) {
+		if (!CMSSidebarUtil.isUnifiedSidebarLayout(httpServletRequest)) {
+			return "cms-unified-sidebar-enabled";
+		}
 
 		if (!CMSSidebarUtil.isViewMode(httpServletRequest)) {
-			contextObjects.put(
-				"bodyCssClass", cssClass + " cms-unified-sidebar-edit");
-
-			return;
+			return "cms-unified-sidebar-enabled cms-unified-sidebar-edit";
 		}
-
-		cssClass += " cms-unified-sidebar";
 
 		if (CMSSidebarUtil.isSidebarOpen(httpServletRequest)) {
-			cssClass += " cms-sidebar-open";
+			return "cms-unified-sidebar-enabled cms-unified-sidebar " +
+				"cms-sidebar-open";
 		}
 
-		contextObjects.put("bodyCssClass", cssClass);
+		return "cms-unified-sidebar-enabled cms-unified-sidebar";
 	}
 
 }
