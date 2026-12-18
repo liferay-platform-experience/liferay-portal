@@ -11,6 +11,9 @@
 EditDesignLibraryDisplayContext editDesignLibraryDisplayContext = new EditDesignLibraryDisplayContext(request, liferayPortletResponse);
 
 editDesignLibraryDisplayContext.setPortletDisplay(portletDisplay, renderResponse);
+
+request.setAttribute(ProductNavigationControlMenuWebKeys.HIDE_APPLICATIONS_MENU, Boolean.TRUE);
+request.setAttribute(ProductNavigationControlMenuWebKeys.HIDE_NAVIGATION_SIDEBAR, Boolean.TRUE);
 %>
 
 <react:component
