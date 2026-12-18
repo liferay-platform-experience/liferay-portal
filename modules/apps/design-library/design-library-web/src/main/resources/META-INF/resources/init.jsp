@@ -20,7 +20,8 @@ page import="com.liferay.design.library.web.internal.display.context.ConnectedSi
 page import="com.liferay.design.library.web.internal.display.context.EditDesignLibraryDisplayContext" %><%@
 page import="com.liferay.design.library.web.internal.display.context.MembersDesignLibraryDisplayContext" %><%@
 page import="com.liferay.design.library.web.internal.display.context.ViewDesignLibraryAdminDisplayContext" %><%@
-page import="com.liferay.design.library.web.internal.display.context.ViewResourcesDesignLibraryDisplayContext" %>
+page import="com.liferay.design.library.web.internal.display.context.ViewResourcesDesignLibraryDisplayContext" %><%@
+page import="com.liferay.product.navigation.control.menu.constants.ProductNavigationControlMenuWebKeys" %>
 
 <%@ page import="java.util.Map" %>
 

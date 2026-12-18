@@ -14,6 +14,9 @@ portletDisplay.setShowBackIcon(Validator.isNotNull(editDisplayContext.getBackURL
 portletDisplay.setURLBack(editDisplayContext.getBackURL());
 
 renderResponse.setTitle(editDisplayContext.getPageTitle());
+
+request.setAttribute(ProductNavigationControlMenuWebKeys.HIDE_APPLICATIONS_MENU, Boolean.TRUE);
+request.setAttribute(ProductNavigationControlMenuWebKeys.HIDE_NAVIGATION_SIDEBAR, Boolean.TRUE);
 %>
 
 <portlet:actionURL name="editPLOEntry" var="editPLOEntryURL" />
