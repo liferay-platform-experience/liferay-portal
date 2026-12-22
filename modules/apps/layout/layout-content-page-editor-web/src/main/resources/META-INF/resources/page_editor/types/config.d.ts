@@ -59,6 +59,14 @@ export interface Config {
 
 	changeMasterLayoutURL: string;
 	changeStyleBookEntryURL: string;
+	cmsContentItemSelector: {
+		classNameIds: Record<string, string>;
+		spaces: Array<{
+			externalReferenceCode: string;
+			groupId: number;
+			name: string;
+		}>;
+	} | null;
 	codeEditorSidebarPanels: Array<{
 		items: Array<{
 			content: string;
