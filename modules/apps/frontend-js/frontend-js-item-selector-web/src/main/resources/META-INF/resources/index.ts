@@ -15,6 +15,7 @@ export {
 	getCMSItemSelectorFilters,
 	getCMSItemSelectorGroupedFilters,
 } from './item_selector/getCMSItemSelectorFilters';
+export {default as openCMSContentSelectorModal} from './item_selector/openCMSContentSelectorModal';
 export {default as openCMSFileSelectorModal} from './item_selector/openCMSFileSelectorModal';
 export {default as openItemSelectorModal} from './item_selector/openItemSelectorModal';
 export {default as openTreeItemSelectorModal} from './item_selector/openTreeItemSelectorModal';

@@ -42,6 +42,15 @@ describe('buildSpacesApiURL', () => {
 
 		expect(url).toContain('(status in (0, 2, 3))');
 	});
+
+	it('uses the given section and statuses', () => {
+		const url = decodeSearchURL(
+			buildSpacesApiURL({cmsSection: 'contents', statuses: [0]})
+		);
+
+		expect(url).toContain("(cmsSection eq 'contents')");
+		expect(url).toContain('(status in (0))');
+	});
 });
 
 describe('buildDLApiURL', () => {

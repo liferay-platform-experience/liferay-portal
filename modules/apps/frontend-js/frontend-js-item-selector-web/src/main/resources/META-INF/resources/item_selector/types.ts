@@ -50,6 +50,23 @@ export type TDetachedItemSelectorModal<T> = Omit<
 	onClose?: () => void;
 };
 
+export interface CMSContent {
+	dateModified?: string;
+	embedded: {
+		externalReferenceCode: string;
+		id: number;
+		scopeId?: number;
+		title?: string;
+	};
+	entryClassName: string;
+	title: string;
+}
+
+export type CMSContentSpace = {
+	groupId: number;
+	name: string;
+};
+
 export interface CMSFile {
 	description: string;
 	embedded: {
