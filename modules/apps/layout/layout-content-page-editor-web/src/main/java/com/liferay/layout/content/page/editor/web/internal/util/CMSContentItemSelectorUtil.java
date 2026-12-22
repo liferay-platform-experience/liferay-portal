@@ -14,7 +14,6 @@ import com.liferay.object.model.ObjectFolder;
 import com.liferay.object.service.ObjectDefinitionLocalServiceUtil;
 import com.liferay.object.service.ObjectFolderLocalServiceUtil;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
-import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.json.JSONObject;
@@ -30,7 +29,7 @@ public class CMSContentItemSelectorUtil {
 
 	public static JSONObject getCMSContentItemSelectorJSONObject(
 			ThemeDisplay themeDisplay)
-		throws PortalException {
+		throws Exception {
 
 		JSONArray spacesJSONArray = _getSpacesJSONArray(themeDisplay);
 
@@ -83,28 +82,23 @@ public class CMSContentItemSelectorUtil {
 	}
 
 	private static JSONArray _getSpacesJSONArray(ThemeDisplay themeDisplay)
-		throws PortalException {
+		throws Exception {
 
-		JSONArray jsonArray = JSONFactoryUtil.createJSONArray();
+		return JSONUtil.toJSONArray(
+			DepotEntryServiceUtil.getGroupConnectedDepotEntries(
+				themeDisplay.getScopeGroupId(), DepotConstants.TYPE_SPACE,
+				QueryUtil.ALL_POS, QueryUtil.ALL_POS),
+			depotEntry -> {
+				Group group = depotEntry.getGroup();
 
-		for (DepotEntry depotEntry :
-				DepotEntryServiceUtil.getGroupConnectedDepotEntries(
-					themeDisplay.getScopeGroupId(), DepotConstants.TYPE_SPACE,
-					QueryUtil.ALL_POS, QueryUtil.ALL_POS)) {
-
-			Group group = depotEntry.getGroup();
-
-			jsonArray.put(
-				JSONUtil.put(
+				return JSONUtil.put(
 					"externalReferenceCode", group.getExternalReferenceCode()
 				).put(
 					"groupId", group.getGroupId()
 				).put(
 					"name", group.getDescriptiveName(themeDisplay.getLocale())
-				));
-		}
-
-		return jsonArray;
+				);
+			});
 	}
 
 }
