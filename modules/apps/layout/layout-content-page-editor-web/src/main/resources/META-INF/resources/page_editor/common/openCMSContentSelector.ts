@@ -3,8 +3,6 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-import {openCMSContentSelectorModal} from '@liferay/frontend-js-item-selector-web';
-
 import {config} from '../app/config/index';
 
 const INFO_ITEM_ITEM_SELECTOR_RETURN_TYPE =
@@ -87,20 +85,26 @@ export function openCMSContentSelector<T>({
 			cmsContentItemSelector.classNameIds[selectedItem.className]
 	);
 
-	openCMSContentSelectorModal({
-		onSelect: (content: CMSContent) => {
-			const value = toInfoItemValue(content, cmsContentItemSelector);
+	return import('@liferay/frontend-js-item-selector-web').then(
+		({openCMSContentSelectorModal}) =>
+			openCMSContentSelectorModal({
+				onSelect: (content: CMSContent) => {
+					const value = toInfoItemValue(
+						content,
+						cmsContentItemSelector
+					);
 
-			if (value) {
-				callback(transformValueCallback(value));
-			}
-		},
-		selectedContent: isSelectedCMSContent
-			? {
-					id: Number(selectedItem!.classPK),
-					title: selectedItem!.title ?? '',
-				}
-			: undefined,
-		spaces: cmsContentItemSelector.spaces,
-	});
+					if (value) {
+						callback(transformValueCallback(value));
+					}
+				},
+				selectedContent: isSelectedCMSContent
+					? {
+							id: Number(selectedItem!.classPK),
+							title: selectedItem!.title ?? '',
+						}
+					: undefined,
+				spaces: cmsContentItemSelector.spaces,
+			})
+	);
 }

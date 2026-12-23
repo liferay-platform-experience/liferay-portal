@@ -6,7 +6,7 @@
 import '@testing-library/jest-dom';
 import {openCMSContentSelectorModal} from '@liferay/frontend-js-item-selector-web';
 import {State} from '@liferay/frontend-js-state-web';
-import {fireEvent, render, screen} from '@testing-library/react';
+import {fireEvent, render, screen, waitFor} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import React from 'react';
 
@@ -422,8 +422,10 @@ describe('ItemSelector', () => {
 				screen.getByText('select-content-from-spaces...')
 			);
 
-			expect(openCMSContentSelectorModal).toHaveBeenCalledWith(
-				expect.objectContaining({spaces})
+			await waitFor(() =>
+				expect(openCMSContentSelectorModal).toHaveBeenCalledWith(
+					expect.objectContaining({spaces})
+				)
 			);
 			expect(openItemSelector).not.toHaveBeenCalled();
 		});

@@ -34,14 +34,14 @@ jest.mock(
 	})
 );
 
-function openSelector({
+async function openSelector({
 	callback = jest.fn(),
 	selectedItem,
 }: {
 	callback?: jest.Mock;
 	selectedItem?: {className?: string; classPK?: string; title?: string};
 } = {}) {
-	openCMSContentSelector({
+	await openCMSContentSelector({
 		callback,
 		selectedItem,
 		transformValueCallback: (value) => value,
@@ -55,10 +55,10 @@ describe('openCMSContentSelector', () => {
 		(openCMSContentSelectorModal as jest.Mock).mockReset();
 	});
 
-	it('maps the selected content to an info item', () => {
+	it('maps the selected content to an info item', async () => {
 		const callback = jest.fn();
 
-		const {onSelect} = openSelector({callback});
+		const {onSelect} = await openSelector({callback});
 
 		onSelect({
 			embedded: {
@@ -82,10 +82,10 @@ describe('openCMSContentSelector', () => {
 		});
 	});
 
-	it('ignores content whose type cannot be mapped', () => {
+	it('ignores content whose type cannot be mapped', async () => {
 		const callback = jest.fn();
 
-		const {onSelect} = openSelector({callback});
+		const {onSelect} = await openSelector({callback});
 
 		onSelect({
 			embedded: {
@@ -100,27 +100,30 @@ describe('openCMSContentSelector', () => {
 		expect(callback).not.toHaveBeenCalled();
 	});
 
-	it('preselects the mapped content only when it is CMS content', () => {
-		expect(
-			openSelector({
-				selectedItem: {
-					className: CLASS_NAME,
-					classPK: '42',
-					title: 'Summer Campaign',
-				},
-			}).selectedContent
-		).toEqual({id: 42, title: 'Summer Campaign'});
+	it('preselects the mapped content only when it is CMS content', async () => {
+		const cmsSelection = await openSelector({
+			selectedItem: {
+				className: CLASS_NAME,
+				classPK: '42',
+				title: 'Summer Campaign',
+			},
+		});
+
+		expect(cmsSelection.selectedContent).toEqual({
+			id: 42,
+			title: 'Summer Campaign',
+		});
 
 		(openCMSContentSelectorModal as jest.Mock).mockReset();
 
-		expect(
-			openSelector({
-				selectedItem: {
-					className: 'com.liferay.journal.model.JournalArticle',
-					classPK: '7',
-					title: 'Web Content',
-				},
-			}).selectedContent
-		).toBeUndefined();
+		const legacySelection = await openSelector({
+			selectedItem: {
+				className: 'com.liferay.journal.model.JournalArticle',
+				classPK: '7',
+				title: 'Web Content',
+			},
+		});
+
+		expect(legacySelection.selectedContent).toBeUndefined();
 	});
 });
