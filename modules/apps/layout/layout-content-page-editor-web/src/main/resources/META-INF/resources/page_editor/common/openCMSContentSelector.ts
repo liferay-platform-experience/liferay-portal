@@ -3,34 +3,11 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-import {fetch} from 'frontend-js-web';
-
 import {config} from '../app/config/index';
+import getInfoItem from './getInfoItem';
 
 const INFO_ITEM_ITEM_SELECTOR_RETURN_TYPE =
 	'com.liferay.item.selector.criteria.InfoItemItemSelectorReturnType';
-
-/**
- * Headless endpoints that return the external reference code of a legacy asset
- * from the same primary key the legacy item selector returns as classPK
- * (JournalArticle resourcePrimKey, BlogsEntry entryId, FileEntry fileEntryId).
- */
-const EXTERNAL_REFERENCE_CODE_API_URLS: Record<string, string> = {
-	'com.liferay.blogs.model.BlogsEntry':
-		'/o/headless-delivery/v1.0/blog-postings/',
-	'com.liferay.journal.model.JournalArticle':
-		'/o/headless-delivery/v1.0/structured-contents/',
-	'com.liferay.portal.kernel.repository.model.FileEntry':
-		'/o/headless-delivery/v1.0/documents/',
-};
-
-type AssetEntry = {
-	assetEntryId: number;
-	classNameId: number;
-	classPK: number;
-	groupId: number;
-	title: string;
-};
 
 type CMSContent = {
 	embedded: {
@@ -55,6 +32,8 @@ type InfoItemValue = {
 type SelectedItem = {
 	className?: string;
 	classPK?: string;
+	externalReferenceCode?: string;
+	scopeExternalReferenceCode?: string;
 	title?: string;
 };
 
@@ -88,72 +67,6 @@ export function toInfoItemValue(
 	};
 }
 
-async function fetchExternalReferenceCode(
-	className: string,
-	classPK: number
-): Promise<string> {
-	const apiURL = EXTERNAL_REFERENCE_CODE_API_URLS[className];
-
-	if (!apiURL) {
-		return '';
-	}
-
-	try {
-		const response = await fetch(
-			`${apiURL}${classPK}?fields=externalReferenceCode`
-		);
-
-		if (!response.ok) {
-			return '';
-		}
-
-		const {externalReferenceCode} = await response.json();
-
-		return externalReferenceCode ?? '';
-	}
-	catch (error) {
-		return '';
-	}
-}
-
-/**
- * Builds the value the legacy info item selector returns for a site asset, so
- * mapping, preview and rendering work the same whichever selector was used.
- * The asset entry class (DLFileEntry) can differ from the info item class
- * (FileEntry), so the class comes from the configured asset types.
- */
-export async function assetEntryToInfoItemValue(
-	assetEntry: AssetEntry,
-	cmsContentItemSelector: NonNullable<typeof config.cmsContentItemSelector>
-): Promise<InfoItemValue | null> {
-	const assetType = cmsContentItemSelector.assetTypes?.find(
-		({assetClassNameId}) =>
-			assetClassNameId === String(assetEntry.classNameId)
-	);
-
-	if (!assetType) {
-		return null;
-	}
-
-	const site = cmsContentItemSelector.sites?.find(
-		({groupId}) => groupId === assetEntry.groupId
-	);
-
-	return {
-		className: assetType.className,
-		classNameId: assetType.classNameId,
-		classPK: String(assetEntry.classPK),
-		externalReferenceCode: await fetchExternalReferenceCode(
-			assetType.className,
-			assetEntry.classPK
-		),
-		returnType: INFO_ITEM_ITEM_SELECTOR_RETURN_TYPE,
-		scopeExternalReferenceCode:
-			site && !site.current ? site.externalReferenceCode : undefined,
-		title: assetEntry.title,
-	};
-}
-
 export function openCMSContentSelector<T>({
 	callback,
 	selectedItem,
@@ -178,20 +91,21 @@ export function openCMSContentSelector<T>({
 	return import('@liferay/frontend-js-item-selector-web').then(
 		({openCMSContentSelectorModal}) =>
 			openCMSContentSelectorModal({
-				assetTypes: (cmsContentItemSelector.assetTypes ?? []).map(
-					({assetClassNameId, label}) => ({
-						classNameId: assetClassNameId,
-						label,
-					})
-				),
-				onSelect: async (item: AssetEntry | CMSContent) => {
-					const value =
-						'assetEntryId' in item
-							? await assetEntryToInfoItemValue(
-									item,
-									cmsContentItemSelector
-								)
-							: toInfoItemValue(item, cmsContentItemSelector);
+				itemSelectedEventName:
+					cmsContentItemSelector.itemSelectedEventName,
+				itemSelectorViews: cmsContentItemSelector.itemSelectorViews,
+				onItemSelectorViewSelect: (selection: Record<string, any>) => {
+					callback(
+						transformValueCallback(
+							getInfoItem(selection) as InfoItemValue
+						)
+					);
+				},
+				onSelect: (content: CMSContent) => {
+					const value = toInfoItemValue(
+						content,
+						cmsContentItemSelector
+					);
 
 					if (value) {
 						callback(transformValueCallback(value));
@@ -203,7 +117,14 @@ export function openCMSContentSelector<T>({
 							title: selectedItem!.title ?? '',
 						}
 					: undefined,
-				sites: cmsContentItemSelector.sites ?? [],
+				selectedItem: selectedItem && {
+					className: selectedItem.className,
+					externalReferenceCode: selectedItem.externalReferenceCode,
+					id: selectedItem.classPK,
+					label: selectedItem.title,
+					scopeExternalReferenceCode:
+						selectedItem.scopeExternalReferenceCode,
+				},
 				spaces: cmsContentItemSelector.spaces,
 			})
 	);

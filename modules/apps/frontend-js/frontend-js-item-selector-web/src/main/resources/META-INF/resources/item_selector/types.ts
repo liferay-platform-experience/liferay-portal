@@ -63,30 +63,15 @@ export interface CMSContent {
 }
 
 export type CMSContentSpace = {
+	externalReferenceCode?: string;
 	groupId: number;
 	name: string;
 };
 
-export type CMSContentAssetType = {
-	classNameId: string;
+export type CMSContentItemSelectorView = {
+	key: string;
 	label: string;
-};
-
-export interface CMSContentAssetEntry {
-	assetEntryId: number;
-	assetType?: string;
-	className: string;
-	classNameId: number;
-	classPK: number;
-	dateModified?: string;
-	groupId: number;
-	title: string;
-}
-
-export type CMSContentSite = {
-	groupId: number;
-	kind: 'assetLibrary' | 'site';
-	name: string;
+	url: string;
 };
 
 export interface CMSFile {
@@ -172,7 +157,13 @@ export type Source<K extends string> = {
 export type SourceSidebarProps<K extends string> = {
 	activeKey: K;
 	onActiveKeyChange: (key: K) => void;
-	sources: Source<K>[];
+
+	/**
+	 * Groups of sources, each under its own heading. Takes precedence over
+	 * sources.
+	 */
+	sections?: Array<{label: string; sources: Source<K>[]}>;
+	sources?: Source<K>[];
 };
 
 export type CMSFileSelectorModalProps = {

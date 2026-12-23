@@ -163,6 +163,12 @@ type DetachedCMSFilesItemSelectorModalProps<T extends Record<string, any>> =
 		buildApiURL: (folderId: number | null) => string;
 		folderMemoryKey?: string;
 		rootLabel?: string;
+
+		/**
+		 * Whether to show the folder breadcrumb. Content that brings its own
+		 * header, such as an embedded item selector view, hides it.
+		 */
+		showBreadcrumbs?: boolean;
 	};
 
 function getRootBreadcrumbFolders(rootLabel?: string): FolderCrumb[] {
@@ -232,6 +238,7 @@ const DetachedCMSFilesItemSelectorModal = <T extends Record<string, any>>(
 		folderMemoryKey,
 		onItemsChange,
 		rootLabel,
+		showBreadcrumbs = true,
 		...restProps
 	} = props;
 
@@ -624,7 +631,7 @@ const DetachedCMSFilesItemSelectorModal = <T extends Record<string, any>>(
 				<ItemSelectorModal
 					{...restProps}
 					apiURL={apiURL}
-					breadcrumbs={breadcrumbs}
+					breadcrumbs={showBreadcrumbs ? breadcrumbs : undefined}
 					breadcrumbsLabel={false}
 					fdsProps={fdsProps}
 					filesUploaderComponent={filesUploaderComponent}

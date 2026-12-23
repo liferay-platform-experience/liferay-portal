@@ -60,19 +60,12 @@ export interface Config {
 	changeMasterLayoutURL: string;
 	changeStyleBookEntryURL: string;
 	cmsContentItemSelector: {
-		assetTypes?: Array<{
-			assetClassNameId: string;
-			className: string;
-			classNameId: string;
-			label: string;
-		}>;
 		classNameIds: Record<string, string>;
-		sites?: Array<{
-			current: boolean;
-			externalReferenceCode: string;
-			groupId: number;
-			kind: 'assetLibrary' | 'site';
-			name: string;
+		itemSelectedEventName: string;
+		itemSelectorViews: Array<{
+			key: string;
+			label: string;
+			url: string;
 		}>;
 		spaces: Array<{
 			externalReferenceCode: string;

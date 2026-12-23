@@ -330,7 +330,10 @@ public class ContentPageEditorDisplayContext {
 					}
 
 					return CMSContentItemSelectorUtil.
-						getCMSContentItemSelectorJSONObject(themeDisplay);
+						getCMSContentItemSelectorJSONObject(
+							httpServletRequest, _itemSelector,
+							renderResponse.getNamespace() + "selectInfoItem",
+							themeDisplay);
 				}
 			).put(
 				"codeEditorSidebarPanels",

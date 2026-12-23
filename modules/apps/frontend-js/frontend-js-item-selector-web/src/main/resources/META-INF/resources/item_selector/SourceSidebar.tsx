@@ -7,13 +7,21 @@ import ClayIcon from '@clayui/icon';
 import {ClayVerticalNav} from '@clayui/nav';
 import React from 'react';
 
-import {SourceSidebarProps} from './types';
+import {Source, SourceSidebarProps} from './types';
 
-export default function SourceSidebar<K extends string>({
+function SourceNav<K extends string>({
 	activeKey,
+	ariaLabel,
+	heading,
 	onActiveKeyChange,
 	sources,
-}: SourceSidebarProps<K>) {
+}: {
+	activeKey: K;
+	ariaLabel: string;
+	heading: string;
+	onActiveKeyChange: (key: K) => void;
+	sources: Source<K>[];
+}) {
 	const items = sources.map((source) => ({
 		active: activeKey === source.key,
 		label: (
@@ -33,15 +41,51 @@ export default function SourceSidebar<K extends string>({
 	return (
 		<>
 			<h3 className="p-2 text-2 text-secondary text-uppercase">
-				{Liferay.Language.get('select-from')}
+				{heading}
 			</h3>
 
 			<ClayVerticalNav
-				aria-label={Liferay.Language.get('source')}
+				aria-label={ariaLabel}
 				displayType="primary"
 				items={items}
 				stacked
 			/>
+		</>
+	);
+}
+
+export default function SourceSidebar<K extends string>({
+	activeKey,
+	onActiveKeyChange,
+	sections,
+	sources = [],
+}: SourceSidebarProps<K>) {
+	if (!sections) {
+		return (
+			<SourceNav
+				activeKey={activeKey}
+				ariaLabel={Liferay.Language.get('source')}
+				heading={Liferay.Language.get('select-from')}
+				onActiveKeyChange={onActiveKeyChange}
+				sources={sources}
+			/>
+		);
+	}
+
+	return (
+		<>
+			{sections
+				.filter((section) => section.sources.length)
+				.map((section) => (
+					<SourceNav
+						activeKey={activeKey}
+						ariaLabel={section.label}
+						heading={section.label}
+						key={section.label}
+						onActiveKeyChange={onActiveKeyChange}
+						sources={section.sources}
+					/>
+				))}
 		</>
 	);
 }

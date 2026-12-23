@@ -5,59 +5,71 @@
 
 import {EConfigInURLBehavior} from '@liferay/frontend-data-set-web';
 import {render} from '@liferay/frontend-js-react-web';
-import React, {useCallback, useId, useMemo, useState} from 'react';
+import React, {useCallback, useEffect, useId, useMemo, useState} from 'react';
 
 import {buildSpacesApiURL} from '../utils/searchApiURL';
 import DetachedCMSFilesItemSelectorModal from './DetachedCMSFilesItemSelectorModal';
 import {IItemSelectorModalProps} from './ItemSelectorModal';
+import ItemSelectorViewFrame, {
+	ItemSelectorViewSelection,
+} from './ItemSelectorViewFrame';
 import SourceSidebar from './SourceSidebar';
 import {
 	CMSContent,
-	CMSContentAssetEntry,
-	CMSContentAssetType,
-	CMSContentSite,
+	CMSContentItemSelectorView,
 	CMSContentSpace,
 	EEntityFieldType,
 	Source,
 	TFilterConfig,
 } from './types';
 
-const ASSET_ENTRIES_API_URL = '/o/headless-delivery/v1.0/asset-entries';
-
 const CONTENT_STRUCTURES_OBJECT_FOLDER_EXTERNAL_REFERENCE_CODE =
 	'L_CMS_CONTENT_STRUCTURES';
 
 const STATUS_APPROVED = 0;
 
-type SiteKey = `site-${number}`;
-
 type SpaceKey = `space-${number}`;
 
-type SourceKey = SiteKey | SpaceKey;
+type ViewKey = `view-${number}`;
 
-function getSiteKey(site: CMSContentSite): SiteKey {
-	return `site-${site.groupId}`;
-}
+type SourceKey = SpaceKey | ViewKey;
 
 function getSpaceKey(space: CMSContentSpace): SpaceKey {
 	return `space-${space.groupId}`;
 }
 
+function getViewKey(index: number): ViewKey {
+	return `view-${index}`;
+}
+
 type CMSContentSelectorModalProps = {
 
 	/**
-	 * Types of the site content listed by the site sources, as asset entry
-	 * class name IDs.
+	 * Name of the event the item selector views fire when an item is selected.
 	 */
-	assetTypes?: CMSContentAssetType[];
-	onSelect: (item: CMSContent | CMSContentAssetEntry) => void;
+	itemSelectedEventName?: string;
+
+	/**
+	 * Views of the legacy item selector, each rendered as is when picked, so
+	 * every item type keeps its own navigation, filters and returned value.
+	 */
+	itemSelectorViews?: CMSContentItemSelectorView[];
+	onItemSelectorViewSelect?: (selection: ItemSelectorViewSelection) => void;
+	onSelect: (content: CMSContent) => void;
 	selectedContent?: {id: number; title: string};
 
 	/**
-	 * Sites and asset libraries whose content is listed as a flat list, next
-	 * to the spaces.
+	 * Currently mapped item. The selector opens on the source that holds it,
+	 * and passes it to the item selector views the way the legacy selector
+	 * passes it.
 	 */
-	sites?: CMSContentSite[];
+	selectedItem?: {
+		className?: string;
+		externalReferenceCode?: string;
+		id?: string;
+		label?: string;
+		scopeExternalReferenceCode?: string;
+	};
 	spaces: CMSContentSpace[];
 };
 
@@ -76,65 +88,75 @@ export function getCMSContentFilters(): TFilterConfig[] {
 	];
 }
 
-export function getAssetEntryFilters(
-	assetTypes: CMSContentAssetType[]
-): TFilterConfig[] {
-	if (assetTypes.length < 2) {
-		return [];
+/**
+ * Returns the source the selector opens on: the view of the mapped item's type,
+ * the space that holds the mapped item, or the first source.
+ */
+export function getInitialSourceKey(
+	spaces: CMSContentSpace[],
+	itemSelectorViews: CMSContentItemSelectorView[],
+	selectedItem?: CMSContentSelectorModalProps['selectedItem']
+): SourceKey | undefined {
+	const viewIndex = itemSelectorViews.findIndex(
+		({key}) => selectedItem?.className && key === selectedItem.className
+	);
+
+	if (viewIndex !== -1) {
+		return getViewKey(viewIndex);
 	}
 
-	return [
-		{
-			entityFieldType: EEntityFieldType.INTEGER,
-			id: 'classNameId',
-			items: assetTypes.map((assetType) => ({
-				label: assetType.label,
-				value: assetType.classNameId,
-			})),
-			label: Liferay.Language.get('type'),
-			multiple: true,
-			type: 'selection',
-		},
-	];
-}
+	const space =
+		spaces.find(
+			({externalReferenceCode}) =>
+				selectedItem?.scopeExternalReferenceCode &&
+				externalReferenceCode ===
+					selectedItem.scopeExternalReferenceCode
+		) ?? spaces[0];
 
-export function getAssetEntriesApiURL(
-	groupId: number,
-	assetTypes: CMSContentAssetType[]
-): string {
-	const url = new URL(ASSET_ENTRIES_API_URL, location.origin);
-
-	url.searchParams.set('groupIds', String(groupId));
-
-	const filters = ["status eq 'approved'"];
-
-	if (assetTypes.length) {
-		filters.unshift(
-			`classNameId in (${assetTypes.map(({classNameId}) => classNameId).join(',')})`
-		);
+	if (space) {
+		return getSpaceKey(space);
 	}
 
-	url.searchParams.set('filter', filters.join(' and '));
-
-	return url.toString();
+	return itemSelectorViews.length ? getViewKey(0) : undefined;
 }
 
 export function getCMSContentSources(
-	spaces: CMSContentSpace[],
-	sites: CMSContentSite[] = []
-): Source<SourceKey>[] {
-	return [
-		...spaces.map((space) => ({
-			icon: 'box-container',
-			key: getSpaceKey(space) as SourceKey,
-			label: space.name,
-		})),
-		...sites.map((site) => ({
-			icon: site.kind === 'assetLibrary' ? 'organizations' : 'sites',
-			key: getSiteKey(site) as SourceKey,
-			label: site.name,
-		})),
-	];
+	spaces: CMSContentSpace[]
+): Source<SpaceKey>[] {
+	return spaces.map((space) => ({
+		icon: 'box-container',
+		key: getSpaceKey(space),
+		label: space.name,
+	}));
+}
+
+export function getItemSelectorViewSources(
+	itemSelectorViews: CMSContentItemSelectorView[]
+): Source<ViewKey>[] {
+	return itemSelectorViews.map((itemSelectorView, index) => ({
+		icon: 'catalog',
+		key: getViewKey(index),
+		label: itemSelectorView.label,
+	}));
+}
+
+/**
+ * Returns the title of an item selected in an item selector view, which comes
+ * either in the JSON value or as a data attribute.
+ */
+export function getItemSelectorViewSelectionTitle(
+	selection: ItemSelectorViewSelection
+): string {
+	if (typeof selection.value === 'string') {
+		try {
+			return JSON.parse(selection.value).title ?? '';
+		}
+		catch (error) {
+			return '';
+		}
+	}
+
+	return selection.value?.title ?? selection.title ?? '';
 }
 
 export function getCMSContentsApiURL(
@@ -150,34 +172,6 @@ export function getCMSContentsApiURL(
 		statuses: [STATUS_APPROVED],
 	});
 }
-
-const ASSET_ENTRY_VIEWS: IItemSelectorModalProps<CMSContentAssetEntry>['fdsProps']['views'] =
-	[
-		{
-			contentRenderer: 'table',
-			label: Liferay.Language.get('table'),
-			name: 'table',
-			schema: {
-				fields: [
-					{
-						contentRenderer: 'cmsFilesTitleCellRenderer',
-						fieldName: 'title',
-						label: Liferay.Language.get('title'),
-					},
-					{
-						fieldName: 'assetType',
-						label: Liferay.Language.get('type'),
-					},
-					{
-						contentRenderer: 'dateTime',
-						fieldName: 'dateModified',
-						label: Liferay.Language.get('modified-date'),
-					},
-				],
-			},
-			thumbnail: 'table',
-		},
-	];
 
 const VIEWS: IItemSelectorModalProps<CMSContent>['fdsProps']['views'] = [
 	{
@@ -215,85 +209,119 @@ const VIEWS: IItemSelectorModalProps<CMSContent>['fdsProps']['views'] = [
 ];
 
 function CMSContentSelectorModal({
-	assetTypes = [],
+	itemSelectedEventName,
+	itemSelectorViews = [],
+	onItemSelectorViewSelect,
 	onSelect,
 	selectedContent,
-	sites = [],
+	selectedItem,
 	spaces,
 }: CMSContentSelectorModalProps) {
-	const sources = useMemo(
-		() => getCMSContentSources(spaces, sites),
-		[sites, spaces]
+	const spaceSources = useMemo(() => getCMSContentSources(spaces), [spaces]);
+
+	const viewSources = useMemo(
+		() =>
+			itemSelectedEventName
+				? getItemSelectorViewSources(itemSelectorViews)
+				: [],
+		[itemSelectedEventName, itemSelectorViews]
 	);
 
-	const [activeKey, setActiveKey] = useState<SourceKey | undefined>(
-		() => sources[0]?.key
+	const [activeKey, setActiveKey] = useState<SourceKey | undefined>(() =>
+		getInitialSourceKey(
+			spaces,
+			itemSelectedEventName ? itemSelectorViews : [],
+			selectedItem
+		)
 	);
+	const [viewSelection, setViewSelection] =
+		useState<ItemSelectorViewSelection | null>(null);
 
 	const fdsBaseId = useId();
 
 	const fdsId = `CMSContentSelectorFDS_${fdsBaseId}_${activeKey}`;
-
-	const activeSite = useMemo(
-		() => sites.find((site) => getSiteKey(site) === activeKey),
-		[activeKey, sites]
-	);
 
 	const activeSpace = useMemo(
 		() => spaces.find((space) => getSpaceKey(space) === activeKey),
 		[activeKey, spaces]
 	);
 
+	const activeView = useMemo(() => {
+		const index = viewSources.findIndex(({key}) => key === activeKey);
+
+		return index === -1 ? undefined : itemSelectorViews[index];
+	}, [activeKey, itemSelectorViews, viewSources]);
+
+	useEffect(() => {
+		setViewSelection(null);
+	}, [activeKey]);
+
 	const buildApiURL = useCallback(
 		(folderId: number | null) =>
-			activeSite
-				? getAssetEntriesApiURL(activeSite.groupId, assetTypes)
-				: getCMSContentsApiURL(
-						activeSpace ? [activeSpace] : spaces,
-						folderId
-					),
-		[activeSite, activeSpace, assetTypes, spaces]
+			getCMSContentsApiURL(
+				activeSpace ? [activeSpace] : spaces,
+				folderId
+			),
+		[activeSpace, spaces]
 	);
 
-	const filters = useMemo(
-		() =>
-			activeSite
-				? getAssetEntryFilters(assetTypes)
-				: getCMSContentFilters(),
-		[activeSite, assetTypes]
-	);
+	const filters = useMemo(() => getCMSContentFilters(), []);
 
 	const sidebar = activeKey ? (
 		<SourceSidebar
 			activeKey={activeKey}
 			onActiveKeyChange={setActiveKey}
-			sources={sources}
+			sections={[
+				{
+					label: Liferay.Language.get('spaces'),
+					sources: spaceSources as Source<SourceKey>[],
+				},
+				{
+					label: Liferay.Language.get('content-types'),
+					sources: viewSources as Source<SourceKey>[],
+				},
+			]}
 		/>
 	) : undefined;
 
 	const handleItemsChange = useCallback(
-		(items: Array<CMSContent | CMSContentAssetEntry>) => {
-			if (!items.length) {
+		(items: CMSContent[]) => {
+			if (activeView) {
+				if (viewSelection) {
+					onItemSelectorViewSelect?.(viewSelection);
+				}
+
 				return;
 			}
 
-			if (activeSite) {
-				onSelect({
-					...(items[0] as CMSContentAssetEntry),
-					groupId: activeSite.groupId,
-				});
-			}
-			else {
+			if (items.length) {
 				onSelect(items[0]);
 			}
 		},
-		[activeSite, onSelect]
+		[activeView, onItemSelectorViewSelect, onSelect, viewSelection]
 	);
 
 	return (
-		<DetachedCMSFilesItemSelectorModal<CMSContent | CMSContentAssetEntry>
+		<DetachedCMSFilesItemSelectorModal<CMSContent>
 			activeKey={activeKey}
+			allowEmptySelection={Boolean(activeView && viewSelection)}
 			buildApiURL={buildApiURL}
+			customBody={
+				activeView && itemSelectedEventName ? (
+					<ItemSelectorViewFrame
+						itemSelectedEventName={itemSelectedEventName}
+						onSelect={setViewSelection}
+						selectedData={selectedItem}
+						title={activeView.label}
+						url={activeView.url}
+					/>
+				) : undefined
+			}
+			emptySelectionLabel={
+				viewSelection
+					? getItemSelectorViewSelectionTitle(viewSelection)
+					: undefined
+			}
 			fdsProps={{
 				configInURLBehavior: EConfigInURLBehavior.OFF,
 				filters,
@@ -302,11 +330,11 @@ function CMSContentSelectorModal({
 					deltas: [{label: 20}, {label: 40}, {label: 60}],
 					initialDelta: 20,
 				},
-				views: activeSite ? ASSET_ENTRY_VIEWS : VIEWS,
+				views: VIEWS,
 			}}
 			itemTypeLabel={Liferay.Language.get('content')}
 			items={
-				selectedContent && !activeSite
+				selectedContent
 					? [
 							{
 								embedded: {
@@ -319,35 +347,24 @@ function CMSContentSelectorModal({
 						]
 					: []
 			}
-			locator={
-				activeSite
-					? {
-							id: 'assetEntryId',
-							label: 'title',
-							value: 'assetEntryId',
-						}
-					: {
-							id: 'embedded.id',
-							label: 'title',
-							value: 'embedded.id',
-						}
-			}
+			locator={{
+				id: 'embedded.id',
+				label: 'title',
+				value: 'embedded.id',
+			}}
 			multiSelect={false}
 			onItemsChange={handleItemsChange}
-			rootLabel={
-				activeSite?.name ??
-				activeSpace?.name ??
-				Liferay.Language.get('contents')
-			}
+			rootLabel={activeSpace?.name ?? Liferay.Language.get('contents')}
+			showBreadcrumbs={!activeView}
 			sidebar={sidebar}
 		/>
 	);
 }
 
 /**
- * Opens a selector that lists, one source at a time, the contents of the given
- * spaces folder by folder and the content of the given sites and asset
- * libraries as a flat list. Only approved content is listed.
+ * Opens a selector that lists the contents of the given spaces folder by
+ * folder, next to the views of the legacy item selector for every other item
+ * type. Only approved contents are listed in the spaces.
  */
 export default function openCMSContentSelectorModal(
 	props: CMSContentSelectorModalProps

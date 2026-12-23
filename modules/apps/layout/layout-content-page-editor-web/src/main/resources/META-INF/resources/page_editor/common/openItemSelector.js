@@ -5,6 +5,8 @@
 
 import {openSelectionModal} from 'frontend-js-components-web';
 
+import getInfoItem from './getInfoItem';
+
 export function openItemSelector({
 	callback,
 	eventName,
@@ -17,38 +19,7 @@ export function openItemSelector({
 	openSelectionModal({
 		onClose: destroyedCallback,
 		onSelect: (selection) => {
-			let infoItem = {
-				...selection,
-			};
-
-			let value;
-
-			if (selection.value) {
-				if (typeof selection.value === 'string') {
-					try {
-						value = JSON.parse(selection.value);
-					}
-					catch (error) {}
-				}
-				else if (
-					selection.value &&
-					typeof selection.value === 'object'
-				) {
-					value = selection.value;
-				}
-
-				if (value) {
-					delete infoItem.value;
-					infoItem = {...infoItem, ...value};
-				}
-			}
-			else if (typeof selection === 'object') {
-				infoItem = Object.values(selection)[0];
-			}
-
-			infoItem = transformValueCallback(infoItem);
-
-			infoItem = callback(infoItem);
+			callback(transformValueCallback(getInfoItem(selection)));
 		},
 		selectEventName: eventName,
 		selectedData: selectedItem && [
