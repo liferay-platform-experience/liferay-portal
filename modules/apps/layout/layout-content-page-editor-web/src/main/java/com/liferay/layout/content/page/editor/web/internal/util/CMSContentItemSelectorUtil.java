@@ -49,8 +49,8 @@ import java.util.regex.Pattern;
 public class CMSContentItemSelectorUtil {
 
 	public static JSONObject getCMSContentItemSelectorJSONObject(
-			HttpServletRequest httpServletRequest, ItemSelector itemSelector,
-			String itemSelectedEventName, ThemeDisplay themeDisplay)
+			HttpServletRequest httpServletRequest, String itemSelectedEventName,
+			ItemSelector itemSelector, ThemeDisplay themeDisplay)
 		throws Exception {
 
 		JSONObject classNameIdsJSONObject = _getClassNameIdsJSONObject(
@@ -63,8 +63,8 @@ public class CMSContentItemSelectorUtil {
 		).put(
 			"itemSelectorViews",
 			_getItemSelectorViewsJSONArray(
-				classNameIdsJSONObject, httpServletRequest, itemSelector,
-				itemSelectedEventName, themeDisplay)
+				classNameIdsJSONObject, httpServletRequest,
+				itemSelectedEventName, itemSelector, themeDisplay)
 		).put(
 			"spaces", _getSpacesJSONArray(themeDisplay)
 		);
@@ -133,20 +133,18 @@ public class CMSContentItemSelectorUtil {
 		String namespace = PortalUtil.getPortletNamespace(
 			ItemSelectorPortletKeys.ITEM_SELECTOR);
 
-		for (Map.Entry<String, String[]> entry :
-				HttpComponentsUtil.getParameterMap(
-					HttpComponentsUtil.getQueryString(itemSelectorURL)
-				).entrySet()) {
+		Map<String, String[]> parameterMap = HttpComponentsUtil.getParameterMap(
+			HttpComponentsUtil.getQueryString(itemSelectorURL));
 
-			String parameterName = entry.getKey();
+		for (Map.Entry<String, String[]> entry : parameterMap.entrySet()) {
+			String name = entry.getKey();
 
-			if (!parameterName.contains(namespace)) {
+			if (!name.startsWith(namespace)) {
 				continue;
 			}
 
 			parameters.put(
-				StringUtil.removeSubstring(parameterName, namespace),
-				entry.getValue());
+				StringUtil.removeSubstring(name, namespace), entry.getValue());
 		}
 
 		Matcher matcher = _itemSelectorURLPattern.matcher(itemSelectorURL);
@@ -174,14 +172,14 @@ public class CMSContentItemSelectorUtil {
 
 		String urlCurrent = themeDisplay.getURLCurrent();
 
-		String url = portletURL.toString();
+		String itemSelectorURL = portletURL.toString();
 
-		themeDisplay.setURLCurrent(url);
+		themeDisplay.setURLCurrent(itemSelectorURL);
 
 		try {
 			return itemSelector.getItemSelectorRendering(
-				requestBackedPortletURLFactory, _getItemSelectorParameters(url),
-				themeDisplay);
+				requestBackedPortletURLFactory,
+				_getItemSelectorParameters(itemSelectorURL), themeDisplay);
 		}
 		finally {
 			themeDisplay.setURLCurrent(urlCurrent);
@@ -196,8 +194,8 @@ public class CMSContentItemSelectorUtil {
 	 */
 	private static JSONArray _getItemSelectorViewsJSONArray(
 		JSONObject classNameIdsJSONObject,
-		HttpServletRequest httpServletRequest, ItemSelector itemSelector,
-		String itemSelectedEventName, ThemeDisplay themeDisplay) {
+		HttpServletRequest httpServletRequest, String itemSelectedEventName,
+		ItemSelector itemSelector, ThemeDisplay themeDisplay) {
 
 		JSONArray jsonArray = JSONFactoryUtil.createJSONArray();
 
