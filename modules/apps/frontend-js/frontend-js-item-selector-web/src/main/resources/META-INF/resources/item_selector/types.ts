@@ -141,11 +141,16 @@ export type CMSFileItemSelectorModalConfig = {
 	multiSelect: CMSFileItemSelectorModalProps['multiSelect'];
 };
 
-export type SourceSidebarProps = {
-	activeKey: ActiveKey;
-	allowURLSource: boolean;
-	onActiveKeyChange: (key: ActiveKey) => void;
-	sites: Site[];
+export type Source<K extends string> = {
+	icon: string;
+	key: K;
+	label: string;
+};
+
+export type SourceSidebarProps<K extends string> = {
+	activeKey: K;
+	onActiveKeyChange: (key: K) => void;
+	sources: Source<K>[];
 };
 
 export type CMSFileSelectorModalProps = {

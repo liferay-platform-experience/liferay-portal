@@ -4,7 +4,6 @@
  */
 
 import ClayIcon from '@clayui/icon';
-import {ClayVerticalNav} from '@clayui/nav';
 import {EConfigInURLBehavior} from '@liferay/frontend-data-set-web';
 import {render} from '@liferay/frontend-js-react-web';
 import {mimeTypeUtils} from 'frontend-js-web';
@@ -20,6 +19,7 @@ import {
 } from '../utils/normalize';
 import {buildDLApiURL, buildSpacesApiURL} from '../utils/searchApiURL';
 import DetachedCMSFilesItemSelectorModal from './DetachedCMSFilesItemSelectorModal';
+import SourceSidebar from './SourceSidebar';
 import URLSelector, {isValidURL} from './URLSelector';
 import {
 	getCMSItemSelectorFilters,
@@ -34,7 +34,7 @@ import {
 	CMSFileSelectorModalProps,
 	DLFile,
 	Site,
-	SourceSidebarProps,
+	Source,
 } from './types';
 
 const lastActiveKeyMap = new Map<string, ActiveKey>();
@@ -200,13 +200,11 @@ const FDS_PROPS: Omit<
 	],
 };
 
-function SourceSidebar({
-	activeKey,
-	allowURLSource,
-	onActiveKeyChange,
-	sites,
-}: SourceSidebarProps) {
-	const sourceItems: Array<{icon: string; key: ActiveKey; label: string}> = [
+function getFileSources(
+	sites: Site[],
+	allowURLSource: boolean
+): Source<ActiveKey>[] {
+	return [
 		{
 			icon: 'box-container',
 			key: 'cms',
@@ -227,37 +225,6 @@ function SourceSidebar({
 				]
 			: []),
 	];
-
-	const items = sourceItems.map((source) => ({
-		active: activeKey === source.key,
-		label: (
-			<>
-				<ClayIcon
-					className="inline-item inline-item-before"
-					symbol={source.icon}
-				/>
-
-				{source.label}
-			</>
-		),
-		onClick: () => onActiveKeyChange(source.key),
-		textValue: source.label,
-	}));
-
-	return (
-		<>
-			<h3 className="p-2 text-2 text-secondary text-uppercase">
-				{Liferay.Language.get('select-from')}
-			</h3>
-
-			<ClayVerticalNav
-				aria-label={Liferay.Language.get('source')}
-				displayType="primary"
-				items={items}
-				stacked
-			/>
-		</>
-	);
 }
 
 function CMSFileSelectorModal({
@@ -349,9 +316,8 @@ function CMSFileSelectorModal({
 	const sidebar = isSidebarEnabled ? (
 		<SourceSidebar
 			activeKey={activeKey}
-			allowURLSource={allowURLSource}
 			onActiveKeyChange={setActiveKey}
-			sites={sites}
+			sources={getFileSources(sites, allowURLSource)}
 		/>
 	) : undefined;
 
