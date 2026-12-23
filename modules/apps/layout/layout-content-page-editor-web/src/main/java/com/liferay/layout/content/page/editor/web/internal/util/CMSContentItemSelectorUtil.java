@@ -38,6 +38,7 @@ import jakarta.portlet.PortletURL;
 import jakarta.servlet.http.HttpServletRequest;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -162,6 +163,32 @@ public class CMSContentItemSelectorUtil {
 	}
 
 	/**
+	 * Renders the item selector as if the request were the item selector URL
+	 * itself, because some views, such as those of system objects, decide
+	 * whether they are visible from the current URL.
+	 */
+	private static ItemSelectorRendering _getItemSelectorRendering(
+		ItemSelector itemSelector, PortletURL portletURL,
+		RequestBackedPortletURLFactory requestBackedPortletURLFactory,
+		ThemeDisplay themeDisplay) {
+
+		String urlCurrent = themeDisplay.getURLCurrent();
+
+		String url = portletURL.toString();
+
+		themeDisplay.setURLCurrent(url);
+
+		try {
+			return itemSelector.getItemSelectorRendering(
+				requestBackedPortletURLFactory, _getItemSelectorParameters(url),
+				themeDisplay);
+		}
+		finally {
+			themeDisplay.setURLCurrent(urlCurrent);
+		}
+	}
+
+	/**
 	 * Returns one entry per view of the default mapping item selector, with the
 	 * URL of an item selector restricted to that view's item type so it renders
 	 * without its own navigation. Views of CMS contents are left out because
@@ -185,11 +212,9 @@ public class CMSContentItemSelectorUtil {
 			return jsonArray;
 		}
 
-		ItemSelectorRendering itemSelectorRendering =
-			itemSelector.getItemSelectorRendering(
-				requestBackedPortletURLFactory,
-				_getItemSelectorParameters(itemSelectorURL.toString()),
-				themeDisplay);
+		ItemSelectorRendering itemSelectorRendering = _getItemSelectorRendering(
+			itemSelector, itemSelectorURL, requestBackedPortletURLFactory,
+			themeDisplay);
 
 		for (ItemSelectorViewRenderer itemSelectorViewRenderer :
 				itemSelectorRendering.getItemSelectorViewRenderers()) {
@@ -228,7 +253,11 @@ public class CMSContentItemSelectorUtil {
 				requestBackedPortletURLFactory, itemSelectedEventName,
 				_getInfoItemItemSelectorCriterion(className));
 
-			if (portletURL == null) {
+			if ((portletURL == null) ||
+				!_hasItemSelectorViews(
+					itemSelector, portletURL, requestBackedPortletURLFactory,
+					themeDisplay)) {
+
 				continue;
 			}
 
@@ -263,6 +292,21 @@ public class CMSContentItemSelectorUtil {
 					"name", group.getDescriptiveName(themeDisplay.getLocale())
 				);
 			});
+	}
+
+	private static boolean _hasItemSelectorViews(
+		ItemSelector itemSelector, PortletURL portletURL,
+		RequestBackedPortletURLFactory requestBackedPortletURLFactory,
+		ThemeDisplay themeDisplay) {
+
+		ItemSelectorRendering itemSelectorRendering = _getItemSelectorRendering(
+			itemSelector, portletURL, requestBackedPortletURLFactory,
+			themeDisplay);
+
+		List<ItemSelectorViewRenderer> itemSelectorViewRenderers =
+			itemSelectorRendering.getItemSelectorViewRenderers();
+
+		return !itemSelectorViewRenderers.isEmpty();
 	}
 
 	private static final Pattern _itemSelectorURLPattern = Pattern.compile(
