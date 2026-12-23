@@ -9,6 +9,8 @@ import userEvent from '@testing-library/user-event';
 import {fetch} from 'frontend-js-web';
 
 import openCMSContentSelectorModal, {
+	getAssetEntriesApiURL,
+	getAssetEntryFilters,
 	getCMSContentFilters,
 	getCMSContentSources,
 	getCMSContentsApiURL,
@@ -19,6 +21,16 @@ jest.mock('frontend-js-web', () => ({
 	...(jest.requireActual('frontend-js-web') as any),
 	fetch: jest.fn(),
 }));
+
+const ASSET_TYPES = [
+	{classNameId: '3001', label: 'Web Content Article'},
+	{classNameId: '3002', label: 'Blogs Entry'},
+];
+
+const SITES = [
+	{groupId: 30, kind: 'site' as const, name: 'Guest'},
+	{groupId: 31, kind: 'assetLibrary' as const, name: 'Library'},
+];
 
 const SPACES = [
 	{groupId: 20, name: 'Marketing'},
@@ -67,11 +79,51 @@ describe('getCMSContentFilters', () => {
 	});
 });
 
+describe('getAssetEntriesApiURL', () => {
+	it('lists the approved site content of the given types', () => {
+		const url = decodeSearchURL(getAssetEntriesApiURL(30, ASSET_TYPES));
+
+		expect(url).toContain('/o/headless-delivery/v1.0/asset-entries?');
+		expect(url).toContain('groupIds=30');
+		expect(url).toContain(
+			"filter=classNameId in (3001,3002) and status eq 'approved'"
+		);
+	});
+});
+
+describe('getAssetEntryFilters', () => {
+	it('filters by type only when there are several types', () => {
+		expect(getAssetEntryFilters(ASSET_TYPES)).toMatchObject([
+			{
+				id: 'classNameId',
+				items: [
+					{label: 'Web Content Article', value: '3001'},
+					{label: 'Blogs Entry', value: '3002'},
+				],
+			},
+		]);
+		expect(getAssetEntryFilters([ASSET_TYPES[0]])).toEqual([]);
+	});
+});
+
 describe('getCMSContentSources', () => {
 	it('returns one source per space', () => {
 		expect(getCMSContentSources(SPACES)).toEqual([
 			{icon: 'box-container', key: 'space-20', label: 'Marketing'},
 			{icon: 'box-container', key: 'space-21', label: 'Products'},
+		]);
+	});
+
+	it('lists the sites and asset libraries after the spaces', () => {
+		expect(
+			getCMSContentSources([SPACES[0]], SITES).map(({icon, key}) => [
+				icon,
+				key,
+			])
+		).toEqual([
+			['box-container', 'space-20'],
+			['sites', 'site-30'],
+			['organizations', 'site-31'],
 		]);
 	});
 });
@@ -89,23 +141,35 @@ describe('openCMSContentSelectorModal', () => {
 		mockedFetch.mockImplementation((url: string | URL) => {
 			const decodedURL = decodeSearchURL(url.toString());
 
-			const items = decodedURL.includes('(folderId eq 555)')
+			const items = decodedURL.includes('/asset-entries')
 				? [
 						{
-							embedded: {externalReferenceCode: 'C', id: 2},
-							entryClassName:
-								'com.liferay.object.model.ObjectEntry',
-							title: 'Nested Content',
+							assetEntryId: 900,
+							assetType: 'Web Content Article',
+							className:
+								'com.liferay.journal.model.JournalArticle',
+							classNameId: 3001,
+							classPK: 77,
+							title: 'Welcome Article',
 						},
 					]
-				: [
-						{
-							embedded: {externalReferenceCode: 'F', id: 555},
-							entryClassName:
-								'com.liferay.object.model.ObjectEntryFolder',
-							title: 'Campaigns',
-						},
-					];
+				: decodedURL.includes('(folderId eq 555)')
+					? [
+							{
+								embedded: {externalReferenceCode: 'C', id: 2},
+								entryClassName:
+									'com.liferay.object.model.ObjectEntry',
+								title: 'Nested Content',
+							},
+						]
+					: [
+							{
+								embedded: {externalReferenceCode: 'F', id: 555},
+								entryClassName:
+									'com.liferay.object.model.ObjectEntryFolder',
+								title: 'Campaigns',
+							},
+						];
 
 			return Promise.resolve({
 				json: () =>
@@ -191,5 +255,54 @@ describe('openCMSContentSelectorModal', () => {
 
 		expect(breadcrumb).toHaveTextContent('Products');
 		expect(breadcrumb).not.toHaveTextContent('Campaigns');
+	});
+
+	it('lists the site content and returns it with its group when a site is picked', async () => {
+		const onSelect = jest.fn();
+		const user = userEvent.setup();
+
+		root = openCMSContentSelectorModal({
+			assetTypes: ASSET_TYPES,
+			onSelect,
+			sites: SITES,
+			spaces: SPACES,
+		}) as {unmount?: () => void};
+
+		const dialog = await screen.findByRole('dialog');
+
+		const nav = await within(dialog).findByRole('navigation', {
+			name: 'source',
+		});
+
+		await user.click(within(nav).getByText('Guest'));
+
+		await waitFor(() => {
+			expect(
+				mockedFetch.mock.calls
+					.map(([url]) => decodeSearchURL(url.toString()))
+					.some(
+						(url) =>
+							url.includes('/asset-entries') &&
+							url.includes('groupIds=30')
+					)
+			).toBe(true);
+		});
+
+		await user.click(await within(dialog).findByText('Welcome Article'));
+
+		await user.click(
+			within(dialog).getByRole('button', {name: /^select/i})
+		);
+
+		await waitFor(() => {
+			expect(onSelect).toHaveBeenCalledWith(
+				expect.objectContaining({
+					assetEntryId: 900,
+					className: 'com.liferay.journal.model.JournalArticle',
+					classPK: 77,
+					groupId: 30,
+				})
+			);
+		});
 	});
 });

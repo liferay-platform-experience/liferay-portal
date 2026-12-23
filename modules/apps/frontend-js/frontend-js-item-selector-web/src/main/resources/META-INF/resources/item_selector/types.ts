@@ -67,6 +67,28 @@ export type CMSContentSpace = {
 	name: string;
 };
 
+export type CMSContentAssetType = {
+	classNameId: string;
+	label: string;
+};
+
+export interface CMSContentAssetEntry {
+	assetEntryId: number;
+	assetType?: string;
+	className: string;
+	classNameId: number;
+	classPK: number;
+	dateModified?: string;
+	groupId: number;
+	title: string;
+}
+
+export type CMSContentSite = {
+	groupId: number;
+	kind: 'assetLibrary' | 'site';
+	name: string;
+};
+
 export interface CMSFile {
 	description: string;
 	embedded: {
