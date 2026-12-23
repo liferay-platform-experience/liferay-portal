@@ -42,6 +42,7 @@ import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
+import org.osgi.framework.Bundle;
 import org.osgi.framework.BundleContext;
 import org.osgi.framework.FrameworkUtil;
 import org.osgi.framework.ServiceRegistration;
@@ -70,14 +71,16 @@ public class ProductNavigationControlMenuEntryRegistryTest {
 	@FeatureFlag("LPD-88120")
 	@Test
 	public void testGetProductNavigationControlMenuEntries() throws Exception {
-		BundleContext bundleContext = FrameworkUtil.getBundle(
-			ProductNavigationControlMenuEntryRegistryTest.class
-		).getBundleContext();
+		Bundle bundle = FrameworkUtil.getBundle(
+			ProductNavigationControlMenuEntryRegistryTest.class);
+
+		BundleContext bundleContext = bundle.getBundleContext();
+
+		String categoryKey = RandomTestUtil.randomString();
 
 		ProductNavigationControlMenuEntry cmsProductNavigationControlMenuEntry =
 			new TestProductNavigationControlMenuEntry(
 				RandomTestUtil.randomString());
-		String categoryKey = RandomTestUtil.randomString();
 
 		_cmsServiceRegistration = bundleContext.registerService(
 			ProductNavigationControlMenuEntry.class,
