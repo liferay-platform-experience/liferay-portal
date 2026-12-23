@@ -141,6 +141,14 @@ describe('getItemSelectorViewSelectionTitle', () => {
 		).toBe('Pricing');
 		expect(getItemSelectorViewSelectionTitle({value: 'not json'})).toBe('');
 	});
+
+	it('reads the title of the first item of a keyed selection', () => {
+		expect(
+			getItemSelectorViewSelectionTitle({
+				42: {classPK: '42', title: 'Campaign Topic'},
+			})
+		).toBe('Campaign Topic');
+	});
 });
 
 describe('openCMSContentSelectorModal', () => {

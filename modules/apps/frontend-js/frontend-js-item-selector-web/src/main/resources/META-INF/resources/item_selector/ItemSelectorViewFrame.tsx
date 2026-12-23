@@ -17,6 +17,38 @@ type IframeWindow = Window & {
 };
 
 /**
+ * Returns the select button of a view that confirms its selection from its own
+ * modal footer, such as the data set view, instead of from each item.
+ */
+function getFooterSelectorButton(body: HTMLElement) {
+	return body.querySelector<HTMLElement>('.modal-footer .selector-button');
+}
+
+// Exported for tests.
+
+/**
+ * Tells whether the footer select button of a view holds a selected item. The
+ * button renders its data before anything is selected, with an undefined
+ * primary key.
+ */
+export function isFooterSelection(dataset: DOMStringMap) {
+	const {value} = dataset;
+
+	if (!value) {
+		return false;
+	}
+
+	try {
+		const {classPK} = JSON.parse(value);
+
+		return Boolean(classPK) && classPK !== 'undefined';
+	}
+	catch {
+		return false;
+	}
+}
+
+/**
  * Renders a view of the item selector portlet inside the modal, the way
  * openSelectionModal renders it in its own modal: same body CSS classes, same
  * selected data attributes and same selection event, so every view behaves and
@@ -30,7 +62,7 @@ export default function ItemSelectorViewFrame({
 	url,
 }: {
 	itemSelectedEventName: string;
-	onSelect: (selection: ItemSelectorViewSelection) => void;
+	onSelect: (selection: ItemSelectorViewSelection | null) => void;
 	selectedData?: {
 		externalReferenceCode?: string;
 		id?: string;
@@ -57,7 +89,9 @@ export default function ItemSelectorViewFrame({
 
 	useEffect(() => {
 		const eventHandler = Liferay.on(itemSelectedEventName, (event: any) => {
-			onSelect(event.data || event);
+			const selection = event.data || event;
+
+			onSelect(Object.keys(selection).length ? selection : null);
 		});
 
 		return () => {
@@ -80,14 +114,53 @@ export default function ItemSelectorViewFrame({
 
 			body.classList.add(CSS_CLASS_IFRAME_BODY);
 
+			const footerSelectorButton = getFooterSelectorButton(body);
+
+			if (footerSelectorButton) {
+				footerSelectorButton
+					.closest('.modal-footer')
+					?.classList.add('d-none');
+
+				const fireFooterSelection = () => {
+					setTimeout(() => {
+						const {dataset} = footerSelectorButton;
+
+						if (isFooterSelection(dataset)) {
+							Liferay.fire(itemSelectedEventName, {
+								data: {...dataset},
+							});
+						}
+					});
+				};
+
+				body.addEventListener('change', fireFooterSelection);
+				body.addEventListener('click', fireFooterSelection);
+
+				return;
+			}
+
 			body.addEventListener('click', (event) => {
 				const selectorButton = (
 					event.target as Element | null
 				)?.closest('.selector-button') as HTMLElement | null;
 
-				if (selectorButton) {
-					Liferay.fire(itemSelectedEventName, selectorButton.dataset);
+				if (!selectorButton) {
+					return;
 				}
+
+				body.querySelectorAll('.selector-button.active').forEach(
+					(element) => {
+						element.classList.remove('active');
+						element.removeAttribute('aria-current');
+					}
+				);
+
+				selectorButton.classList.add('active');
+				selectorButton.setAttribute('aria-current', 'true');
+
+				Liferay.fire(itemSelectedEventName, {
+					data: {...selectorButton.dataset},
+				});
 			});
 		};
 

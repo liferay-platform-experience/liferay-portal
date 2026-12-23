@@ -156,7 +156,13 @@ export function getItemSelectorViewSelectionTitle(
 		}
 	}
 
-	return selection.value?.title ?? selection.title ?? '';
+	if (selection.value?.title || selection.title) {
+		return selection.value?.title ?? selection.title;
+	}
+
+	const [firstItem] = Object.values(selection);
+
+	return firstItem?.title ?? '';
 }
 
 export function getCMSContentsApiURL(
