@@ -5,15 +5,17 @@
 
 import {EConfigInURLBehavior} from '@liferay/frontend-data-set-web';
 import {render} from '@liferay/frontend-js-react-web';
-import React, {useCallback, useId, useMemo} from 'react';
+import React, {useCallback, useId, useMemo, useState} from 'react';
 
 import {buildSpacesApiURL} from '../utils/searchApiURL';
 import DetachedCMSFilesItemSelectorModal from './DetachedCMSFilesItemSelectorModal';
 import {IItemSelectorModalProps} from './ItemSelectorModal';
+import SourceSidebar from './SourceSidebar';
 import {
 	CMSContent,
 	CMSContentSpace,
 	EEntityFieldType,
+	Source,
 	TFilterConfig,
 } from './types';
 
@@ -22,16 +24,20 @@ const CONTENT_STRUCTURES_OBJECT_FOLDER_EXTERNAL_REFERENCE_CODE =
 
 const STATUS_APPROVED = 0;
 
+type SpaceKey = `space-${number}`;
+
+function getSpaceKey(space: CMSContentSpace): SpaceKey {
+	return `space-${space.groupId}`;
+}
+
 type CMSContentSelectorModalProps = {
 	onSelect: (content: CMSContent) => void;
 	selectedContent?: {id: number; title: string};
 	spaces: CMSContentSpace[];
 };
 
-export function getCMSContentFilters(
-	spaces: CMSContentSpace[]
-): TFilterConfig[] {
-	const filters: TFilterConfig[] = [
+export function getCMSContentFilters(): TFilterConfig[] {
+	return [
 		{
 			apiURL: `/o/object-admin/v1.0/object-definitions?filter=objectFolderExternalReferenceCode eq '${CONTENT_STRUCTURES_OBJECT_FOLDER_EXTERNAL_REFERENCE_CODE}'`,
 			entityFieldType: EEntityFieldType.STRING,
@@ -43,22 +49,16 @@ export function getCMSContentFilters(
 			type: 'selection',
 		},
 	];
+}
 
-	if (spaces.length > 1) {
-		filters.unshift({
-			entityFieldType: EEntityFieldType.COLLECTION_INTEGER,
-			id: 'groupIds',
-			items: spaces.map((space) => ({
-				label: space.name,
-				value: String(space.groupId),
-			})),
-			label: Liferay.Language.get('space'),
-			multiple: true,
-			type: 'selection',
-		});
-	}
-
-	return filters;
+export function getCMSContentSources(
+	spaces: CMSContentSpace[]
+): Source<SpaceKey>[] {
+	return spaces.map((space) => ({
+		icon: 'box-container',
+		key: getSpaceKey(space),
+		label: space.name,
+	}));
 }
 
 export function getCMSContentsApiURL(
@@ -115,14 +115,37 @@ function CMSContentSelectorModal({
 	selectedContent,
 	spaces,
 }: CMSContentSelectorModalProps) {
-	const fdsId = `CMSContentSelectorFDS_${useId()}`;
-
-	const buildApiURL = useCallback(
-		(folderId: number | null) => getCMSContentsApiURL(spaces, folderId),
-		[spaces]
+	const [activeKey, setActiveKey] = useState<SpaceKey | undefined>(() =>
+		spaces.length ? getSpaceKey(spaces[0]) : undefined
 	);
 
-	const filters = useMemo(() => getCMSContentFilters(spaces), [spaces]);
+	const fdsBaseId = useId();
+
+	const fdsId = `CMSContentSelectorFDS_${fdsBaseId}_${activeKey}`;
+
+	const activeSpace = useMemo(
+		() => spaces.find((space) => getSpaceKey(space) === activeKey),
+		[activeKey, spaces]
+	);
+
+	const buildApiURL = useCallback(
+		(folderId: number | null) =>
+			getCMSContentsApiURL(
+				activeSpace ? [activeSpace] : spaces,
+				folderId
+			),
+		[activeSpace, spaces]
+	);
+
+	const filters = useMemo(() => getCMSContentFilters(), []);
+
+	const sidebar = activeKey ? (
+		<SourceSidebar
+			activeKey={activeKey}
+			onActiveKeyChange={setActiveKey}
+			sources={getCMSContentSources(spaces)}
+		/>
+	) : undefined;
 
 	const handleItemsChange = useCallback(
 		(items: CMSContent[]) => {
@@ -135,6 +158,7 @@ function CMSContentSelectorModal({
 
 	return (
 		<DetachedCMSFilesItemSelectorModal<CMSContent>
+			activeKey={activeKey}
 			buildApiURL={buildApiURL}
 			fdsProps={{
 				configInURLBehavior: EConfigInURLBehavior.OFF,
@@ -168,14 +192,16 @@ function CMSContentSelectorModal({
 			}}
 			multiSelect={false}
 			onItemsChange={handleItemsChange}
-			rootLabel={Liferay.Language.get('contents')}
+			rootLabel={activeSpace?.name ?? Liferay.Language.get('contents')}
+			sidebar={sidebar}
 		/>
 	);
 }
 
 /**
  * Opens a selector that browses the contents of the given spaces folder by
- * folder. Only approved contents are listed.
+ * folder, one space at a time, picked from the sources sidebar. Only approved
+ * contents are listed.
  */
 export default function openCMSContentSelectorModal(
 	props: CMSContentSelectorModalProps
