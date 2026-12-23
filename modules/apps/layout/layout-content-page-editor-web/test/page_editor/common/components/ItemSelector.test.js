@@ -412,14 +412,11 @@ describe('ItemSelector', () => {
 			delete config.cmsContentItemSelector;
 		});
 
-		it('opens the CMS content selector from the Spaces option', async () => {
+		it('opens the unified selector directly when there are no recent items', async () => {
 			renderItemSelector({});
 
 			await userEvent.click(
 				screen.getByLabelText('select-itemSelectorLabel')
-			);
-			await userEvent.click(
-				screen.getByText('select-content-from-spaces...')
 			);
 
 			await waitFor(() =>
@@ -430,16 +427,37 @@ describe('ItemSelector', () => {
 			expect(openItemSelector).not.toHaveBeenCalled();
 		});
 
-		it('opens the legacy selector from the other content option', async () => {
-			renderItemSelector({});
+		it('opens the unified selector from the single select option after the recent items', async () => {
+			renderItemSelector({
+				pageContents: [
+					{
+						classNameId: '1',
+						classPK: '2',
+						title: 'Recent Content',
+						type: 'Web Content Article',
+					},
+				],
+			});
 
 			await userEvent.click(
 				screen.getByLabelText('select-itemSelectorLabel')
 			);
-			await userEvent.click(screen.getByText('select-other-content...'));
 
-			expect(openItemSelector).toHaveBeenCalled();
-			expect(openCMSContentSelectorModal).not.toHaveBeenCalled();
+			expect(
+				screen.queryByText('select-content-from-spaces...')
+			).not.toBeInTheDocument();
+			expect(
+				screen.queryByText('select-other-content...')
+			).not.toBeInTheDocument();
+
+			await userEvent.click(
+				screen.getByText('select-itemSelectorLabel...')
+			);
+
+			await waitFor(() =>
+				expect(openCMSContentSelectorModal).toHaveBeenCalled()
+			);
+			expect(openItemSelector).not.toHaveBeenCalled();
 		});
 
 		it('keeps the legacy selector when a custom item selector URL is given', async () => {
@@ -450,9 +468,7 @@ describe('ItemSelector', () => {
 			);
 
 			expect(openItemSelector).toHaveBeenCalled();
-			expect(
-				screen.queryByText('select-content-from-spaces...')
-			).not.toBeInTheDocument();
+			expect(openCMSContentSelectorModal).not.toHaveBeenCalled();
 		});
 	});
 });

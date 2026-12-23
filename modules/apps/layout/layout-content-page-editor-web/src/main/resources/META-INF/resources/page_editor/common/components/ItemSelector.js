@@ -110,6 +110,10 @@ export default function ItemSelector({
 		transformValueCallback,
 	]);
 
+	const openSelector = showCMSContentSelector
+		? openCMSContentModal
+		: openModal;
+
 	const pageContents = usePageContents();
 
 	const mappedItemsMenu = useMemo(() => {
@@ -140,23 +144,12 @@ export default function ItemSelector({
 				.map(transformMappedItem);
 		}
 
-		const selectMenuItems = showCMSContentSelector
-			? [
-					{
-						label: `${Liferay.Language.get('select-content-from-spaces')}...`,
-						onClick: () => openCMSContentModal(),
-					},
-					{
-						label: `${Liferay.Language.get('select-other-content')}...`,
-						onClick: () => openModal(),
-					},
-				]
-			: [
-					{
-						label: `${sub(Liferay.Language.get('select-x'), label)}...`,
-						onClick: () => openModal(),
-					},
-				];
+		const selectMenuItems = [
+			{
+				label: `${sub(Liferay.Language.get('select-x'), label)}...`,
+				onClick: () => openSelector(),
+			},
+		];
 
 		if (transformedMappedItems.length) {
 			return [
@@ -172,16 +165,14 @@ export default function ItemSelector({
 			];
 		}
 
-		return showCMSContentSelector ? selectMenuItems : [];
+		return [];
 	}, [
 		isAllowedMappedItem,
 		label,
 		onItemSelect,
-		openCMSContentModal,
-		openModal,
+		openSelector,
 		pageContents,
 		quickMappedInfoItems,
-		showCMSContentSelector,
 		showMappedItems,
 	]);
 
@@ -243,7 +234,11 @@ export default function ItemSelector({
 
 	if (variant === ITEM_SELECTOR_VARIANTS.button) {
 		return (
-			<ClayButton displayType="secondary" onClick={openModal} size="sm">
+			<ClayButton
+				displayType="secondary"
+				onClick={openSelector}
+				size="sm"
+			>
 				{label}
 			</ClayButton>
 		);
@@ -303,7 +298,7 @@ export default function ItemSelector({
 							<ClayButtonWithIcon
 								aria-label={selectContentButtonLabel}
 								displayType="secondary"
-								onClick={openModal}
+								onClick={openSelector}
 								size="sm"
 								symbol={selectContentButtonIcon}
 								title={selectContentButtonLabel}
