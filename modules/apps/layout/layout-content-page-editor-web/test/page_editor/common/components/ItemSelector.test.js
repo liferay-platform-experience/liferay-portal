@@ -4,11 +4,13 @@
  */
 
 import '@testing-library/jest-dom';
+import {openCMSContentSelectorModal} from '@liferay/frontend-js-item-selector-web';
 import {State} from '@liferay/frontend-js-state-web';
-import {fireEvent, render, screen} from '@testing-library/react';
+import {fireEvent, render, screen, waitFor} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import React from 'react';
 
+import {config} from '../../../../src/main/resources/META-INF/resources/page_editor/app/config/index';
 import {pageContentsAtom} from '../../../../src/main/resources/META-INF/resources/page_editor/app/utils/usePageContents';
 import ItemSelector from '../../../../src/main/resources/META-INF/resources/page_editor/common/components/ItemSelector';
 import {openItemSelector} from '../../../../src/main/resources/META-INF/resources/page_editor/common/openItemSelector';
@@ -22,6 +24,10 @@ jest.mock(
 		},
 	})
 );
+
+jest.mock('@liferay/frontend-js-item-selector-web', () => ({
+	openCMSContentSelectorModal: jest.fn(),
+}));
 
 jest.mock(
 	'../../../../src/main/resources/META-INF/resources/page_editor/common/openItemSelector',
@@ -69,6 +75,7 @@ describe('ItemSelector', () => {
 	});
 
 	afterEach(() => {
+		openCMSContentSelectorModal.mockClear();
 		openItemSelector.mockClear();
 	});
 
@@ -390,5 +397,62 @@ describe('ItemSelector', () => {
 
 		expect(viewUsagesButton).toBeInTheDocument();
 		expect(viewUsagesButton.tagName).toBe('BUTTON');
+	});
+
+	describe('with the CMS content selector', () => {
+		const spaces = [
+			{externalReferenceCode: 'SPACE_ERC', groupId: 20, name: 'Space'},
+		];
+
+		beforeEach(() => {
+			config.cmsContentItemSelector = {classNameIds: {}, spaces};
+		});
+
+		afterEach(() => {
+			delete config.cmsContentItemSelector;
+		});
+
+		it('opens the CMS content selector from the Spaces option', async () => {
+			renderItemSelector({});
+
+			await userEvent.click(
+				screen.getByLabelText('select-itemSelectorLabel')
+			);
+			await userEvent.click(
+				screen.getByText('select-content-from-spaces...')
+			);
+
+			await waitFor(() =>
+				expect(openCMSContentSelectorModal).toHaveBeenCalledWith(
+					expect.objectContaining({spaces})
+				)
+			);
+			expect(openItemSelector).not.toHaveBeenCalled();
+		});
+
+		it('opens the legacy selector from the other content option', async () => {
+			renderItemSelector({});
+
+			await userEvent.click(
+				screen.getByLabelText('select-itemSelectorLabel')
+			);
+			await userEvent.click(screen.getByText('select-other-content...'));
+
+			expect(openItemSelector).toHaveBeenCalled();
+			expect(openCMSContentSelectorModal).not.toHaveBeenCalled();
+		});
+
+		it('keeps the legacy selector when a custom item selector URL is given', async () => {
+			renderItemSelector({itemSelectorURL: 'customItemSelectorURL'});
+
+			await userEvent.click(
+				screen.getByLabelText('select-itemSelectorLabel')
+			);
+
+			expect(openItemSelector).toHaveBeenCalled();
+			expect(
+				screen.queryByText('select-content-from-spaces...')
+			).not.toBeInTheDocument();
+		});
 	});
 });

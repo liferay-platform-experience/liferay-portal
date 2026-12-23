@@ -48,21 +48,25 @@ export function buildDLApiURL(
 }
 
 export function buildSpacesApiURL({
+	cmsSection = 'files',
 	filters = [],
 	folderId,
+	statuses = [0, 2, 3],
 }: {
+	cmsSection?: 'contents' | 'files';
 	filters?: string[];
 	folderId?: number | null;
+	statuses?: number[];
 }) {
 	const predicates = folderId
 		? [`(folderId eq ${folderId})`]
 		: [
 				'(cmsRoot eq true)',
-				"(cmsSection eq 'files')",
+				`(cmsSection eq '${cmsSection}')`,
 				'(rootDescendantNode eq false)',
 			];
 
-	predicates.push('(status in (0, 2, 3))');
+	predicates.push(`(status in (${statuses.join(', ')}))`);
 
 	filters.filter(Boolean).forEach((f) => predicates.push(f));
 

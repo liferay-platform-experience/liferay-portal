@@ -47,6 +47,7 @@ import com.liferay.layout.content.page.editor.web.internal.configuration.PageEdi
 import com.liferay.layout.content.page.editor.web.internal.constants.ContentPageEditorActionKeys;
 import com.liferay.layout.content.page.editor.web.internal.manager.FragmentCollectionManager;
 import com.liferay.layout.content.page.editor.web.internal.manager.FragmentEntryLinkManager;
+import com.liferay.layout.content.page.editor.web.internal.util.CMSContentItemSelectorUtil;
 import com.liferay.layout.content.page.editor.web.internal.util.CodeEditorUtil;
 import com.liferay.layout.content.page.editor.web.internal.util.MappingContentUtil;
 import com.liferay.layout.content.page.editor.web.internal.util.MappingTypesUtil;
@@ -319,6 +320,18 @@ public class ContentPageEditorDisplayContext {
 				"changeStyleBookEntryURL",
 				getFragmentEntryActionURL(
 					"/layout_content_page_editor/change_style_book_entry")
+			).put(
+				"cmsContentItemSelector",
+				() -> {
+					if (!FeatureFlagManagerUtil.isEnabled(
+							themeDisplay.getCompanyId(), "LPD-95668")) {
+
+						return null;
+					}
+
+					return CMSContentItemSelectorUtil.
+						getCMSContentItemSelectorJSONObject(themeDisplay);
+				}
 			).put(
 				"codeEditorSidebarPanels",
 				CodeEditorUtil.getSidebarSectionsJSONArray(httpServletRequest)

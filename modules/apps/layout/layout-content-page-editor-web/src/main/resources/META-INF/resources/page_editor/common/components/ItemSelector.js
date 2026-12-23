@@ -18,6 +18,10 @@ import getEditableId from '../../app/utils/getEditableId';
 import {getPageContentDropdownItems} from '../../app/utils/getPageContentDropdownItems';
 import {ITEM_SELECTOR_VARIANTS} from '../../app/utils/itemSelectorVariants';
 import usePageContents from '../../app/utils/usePageContents';
+import {
+	isCMSContentSelectorEnabled,
+	openCMSContentSelector,
+} from '../openCMSContentSelector';
 import {openItemSelector} from '../openItemSelector';
 import MappedFieldLabel from './MappedFieldLabel';
 
@@ -51,7 +55,7 @@ export default function ItemSelector({
 	const helpTextId = useId();
 	const itemSelectorInputId = useId();
 
-	const openModal = useCallback(() => {
+	const isDefaultPrevented = useCallback(() => {
 		let defaultPrevented = false;
 
 		onBeforeItemSelect({
@@ -60,7 +64,31 @@ export default function ItemSelector({
 			},
 		});
 
-		if (defaultPrevented) {
+		return defaultPrevented;
+	}, [onBeforeItemSelect]);
+
+	const showCMSContentSelector =
+		!eventName && !itemSelectorURL && isCMSContentSelectorEnabled();
+
+	const openCMSContentModal = useCallback(() => {
+		if (isDefaultPrevented()) {
+			return;
+		}
+
+		openCMSContentSelector({
+			callback: onItemSelect,
+			selectedItem,
+			transformValueCallback,
+		});
+	}, [
+		isDefaultPrevented,
+		onItemSelect,
+		selectedItem,
+		transformValueCallback,
+	]);
+
+	const openModal = useCallback(() => {
+		if (isDefaultPrevented()) {
 			return;
 		}
 
@@ -74,10 +102,10 @@ export default function ItemSelector({
 		});
 	}, [
 		eventName,
+		isDefaultPrevented,
 		itemSelectorURL,
 		modalProps,
 		onItemSelect,
-		onBeforeItemSelect,
 		selectedItem,
 		transformValueCallback,
 	]);
@@ -112,34 +140,48 @@ export default function ItemSelector({
 				.map(transformMappedItem);
 		}
 
+		const selectMenuItems = showCMSContentSelector
+			? [
+					{
+						label: `${Liferay.Language.get('select-content-from-spaces')}...`,
+						onClick: () => openCMSContentModal(),
+					},
+					{
+						label: `${Liferay.Language.get('select-other-content')}...`,
+						onClick: () => openModal(),
+					},
+				]
+			: [
+					{
+						label: `${sub(Liferay.Language.get('select-x'), label)}...`,
+						onClick: () => openModal(),
+					},
+				];
+
 		if (transformedMappedItems.length) {
-			transformedMappedItems = [
+			return [
 				{
 					items: transformedMappedItems,
 					label: Liferay.Language.get('recent[items]'),
 					type: 'group',
 				},
-			];
-
-			transformedMappedItems.push(
 				{
 					type: 'divider',
 				},
-				{
-					label: `${sub(Liferay.Language.get('select-x'), label)}...`,
-					onClick: () => openModal(),
-				}
-			);
+				...selectMenuItems,
+			];
 		}
 
-		return transformedMappedItems;
+		return showCMSContentSelector ? selectMenuItems : [];
 	}, [
 		isAllowedMappedItem,
 		label,
 		onItemSelect,
+		openCMSContentModal,
 		openModal,
 		pageContents,
 		quickMappedInfoItems,
+		showCMSContentSelector,
 		showMappedItems,
 	]);
 
