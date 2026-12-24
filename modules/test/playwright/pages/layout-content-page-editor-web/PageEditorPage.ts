@@ -2114,9 +2114,7 @@ export class PageEditorPage {
 
 		if (folder) {
 			await clickAndExpectToBeVisible({
-				target: iframe
-					.getByRole('paragraph')
-					.filter({hasText: entry}),
+				target: iframe.getByRole('paragraph').filter({hasText: entry}),
 				trigger: iframe.getByRole('link').filter({hasText: folder}),
 			});
 		}
@@ -2128,9 +2126,7 @@ export class PageEditorPage {
 					.getByText(entity, {exact: true}),
 				trigger: entryLocator
 					? entryLocator
-					: iframe
-							.getByRole('paragraph')
-							.filter({hasText: entry}),
+					: iframe.getByRole('paragraph').filter({hasText: entry}),
 			});
 		}
 		else {
@@ -2148,9 +2144,7 @@ export class PageEditorPage {
 				target: iframe.locator('.sheet-title .lfr-item-viewer'),
 				trigger: entryLocator
 					? entryLocator
-					: iframe
-							.getByRole('paragraph')
-							.filter({hasText: entry}),
+					: iframe.getByRole('paragraph').filter({hasText: entry}),
 			});
 		}
 	}
@@ -2170,9 +2164,7 @@ export class PageEditorPage {
 		const sidebar = unifiedSelector.locator('.item-selector-modal-sidebar');
 
 		await clickAndExpectToBeVisible({
-			target: sidebar
-				.locator('.active')
-				.getByText(entity, {exact: true}),
+			target: sidebar.locator('.active').getByText(entity, {exact: true}),
 			timeout: 2000,
 			trigger: sidebar.getByText(entity, {exact: true}),
 		});
