@@ -1388,4 +1388,21 @@ describe('ClayCardWithInfo', () => {
 
 		expect(container).toMatchSnapshot();
 	});
+
+	it('renders the help text of the actions in the dropdown menu', async () => {
+		const {getByRole} = render(
+			<ClayCardWithInfo
+				actions={[{label: 'Delete', onClick: () => {}}]}
+				actionsHelpText="Some actions are disabled."
+				spritemap="/path/to/some/resource.svg"
+				title="Foo Bar"
+			/>
+		);
+
+		await userEvent.click(getByRole('button', {name: 'More actions'}));
+
+		expect(getByRole('alert')).toHaveTextContent(
+			'Some actions are disabled.'
+		);
+	});
 });
