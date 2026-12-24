@@ -2023,10 +2023,14 @@ export class PageEditorPage {
 			name: 'Select Item...',
 		});
 
+		const unifiedSelector = this.page.getByRole('dialog', {
+			name: 'Select Content',
+		});
+
 		await clickAndExpectToBeVisible({
-			target: selectItemMenuItem.or(
-				this.page.locator('iframe[title="Select"]')
-			),
+			target: selectItemMenuItem
+				.or(this.page.locator('iframe[title="Select"]'))
+				.or(unifiedSelector),
 			timeout: 2000,
 			trigger: customMappingButtonLocator
 				? customMappingButtonLocator
@@ -2043,63 +2047,25 @@ export class PageEditorPage {
 				await selectItemMenuItem.click();
 			}
 
-			const iframe = this.page.frameLocator('iframe[title="Select"]');
+			await this.page
+				.locator('iframe[title="Select"]')
+				.or(unifiedSelector)
+				.waitFor();
 
-			await iframe.getByRole('main').waitFor();
-
-			const hasMenuBar = await iframe.getByRole('menubar').isVisible();
-
-			if (hasMenuBar) {
-				await clickAndExpectToBeVisible({
-					target: iframe
-						.locator('.sheet-title')
-						.getByText(entity, {exact: true}),
-					trigger: iframe.getByRole('menuitem', {
-						exact: true,
-						name: entity,
-					}),
-				});
-			}
-
-			if (folder) {
-				await clickAndExpectToBeVisible({
-					target: iframe
-						.getByRole('paragraph')
-						.filter({hasText: entry}),
-					trigger: iframe.getByRole('link').filter({hasText: folder}),
-				});
-			}
-
-			if (hasMenuBar) {
-				await clickAndExpectToBeHidden({
-					target: iframe
-						.locator('.sheet-title')
-						.getByText(entity, {exact: true}),
-					trigger: entryLocator
-						? entryLocator
-						: iframe
-								.getByRole('paragraph')
-								.filter({hasText: entry}),
+			if (await unifiedSelector.isVisible()) {
+				await this._selectUnifiedSelectorItem({
+					entity,
+					entry,
+					folder,
+					unifiedSelector,
 				});
 			}
 			else {
-				if (entryLocator) {
-					await entryLocator.waitFor();
-				}
-				else {
-					await iframe
-						.getByRole('paragraph')
-						.filter({hasText: entry})
-						.waitFor();
-				}
-
-				await clickAndExpectToBeHidden({
-					target: iframe.locator('.sheet-title .lfr-item-viewer'),
-					trigger: entryLocator
-						? entryLocator
-						: iframe
-								.getByRole('paragraph')
-								.filter({hasText: entry}),
+				await this._selectLegacySelectorItem({
+					entity,
+					entry,
+					entryLocator,
+					folder,
 				});
 			}
 		}
@@ -2115,6 +2081,133 @@ export class PageEditorPage {
 
 			await this.waitForChangesSaved();
 		}
+	}
+
+	private async _selectLegacySelectorItem({
+		entity,
+		entry,
+		entryLocator,
+		folder,
+	}: {
+		entity: string;
+		entry: string;
+		entryLocator?: Locator;
+		folder?: string;
+	}) {
+		const iframe = this.page.frameLocator('iframe[title="Select"]');
+
+		await iframe.getByRole('main').waitFor();
+
+		const hasMenuBar = await iframe.getByRole('menubar').isVisible();
+
+		if (hasMenuBar) {
+			await clickAndExpectToBeVisible({
+				target: iframe
+					.locator('.sheet-title')
+					.getByText(entity, {exact: true}),
+				trigger: iframe.getByRole('menuitem', {
+					exact: true,
+					name: entity,
+				}),
+			});
+		}
+
+		if (folder) {
+			await clickAndExpectToBeVisible({
+				target: iframe
+					.getByRole('paragraph')
+					.filter({hasText: entry}),
+				trigger: iframe.getByRole('link').filter({hasText: folder}),
+			});
+		}
+
+		if (hasMenuBar) {
+			await clickAndExpectToBeHidden({
+				target: iframe
+					.locator('.sheet-title')
+					.getByText(entity, {exact: true}),
+				trigger: entryLocator
+					? entryLocator
+					: iframe
+							.getByRole('paragraph')
+							.filter({hasText: entry}),
+			});
+		}
+		else {
+			if (entryLocator) {
+				await entryLocator.waitFor();
+			}
+			else {
+				await iframe
+					.getByRole('paragraph')
+					.filter({hasText: entry})
+					.waitFor();
+			}
+
+			await clickAndExpectToBeHidden({
+				target: iframe.locator('.sheet-title .lfr-item-viewer'),
+				trigger: entryLocator
+					? entryLocator
+					: iframe
+							.getByRole('paragraph')
+							.filter({hasText: entry}),
+			});
+		}
+	}
+
+	private async _selectUnifiedSelectorItem({
+		entity,
+		entry,
+		folder,
+		unifiedSelector,
+	}: {
+		entity: string;
+		entry: string;
+		folder?: string;
+		unifiedSelector: Locator;
+	}) {
+		const iframe = unifiedSelector.frameLocator('iframe');
+		const sidebar = unifiedSelector.locator('.item-selector-modal-sidebar');
+
+		await clickAndExpectToBeVisible({
+			target: sidebar
+				.locator('.active')
+				.getByText(entity, {exact: true}),
+			timeout: 2000,
+			trigger: sidebar.getByText(entity, {exact: true}),
+		});
+
+		const entryParagraph = iframe
+			.getByRole('paragraph')
+			.filter({hasText: entry});
+
+		if (folder) {
+			const folderLink = iframe
+				.getByRole('link')
+				.filter({hasText: folder});
+
+			await folderLink.waitFor();
+
+			await clickAndExpectToBeVisible({
+				target: entryParagraph,
+				trigger: folderLink,
+			});
+		}
+
+		await entryParagraph.waitFor();
+
+		await clickAndExpectToBeVisible({
+			target: unifiedSelector.getByText(`${entry} Selected`),
+			trigger: entryParagraph,
+		});
+
+		await clickAndExpectToBeHidden({
+			target: unifiedSelector,
+			trigger: unifiedSelector.getByRole('button', {
+				exact: true,
+				name: 'Select',
+			}),
+		});
 	}
 
 	async setMappingConfiguration(

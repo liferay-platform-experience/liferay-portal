@@ -18,8 +18,6 @@ import {isolatedSiteTest} from '../../../fixtures/isolatedSiteTest';
 import {loginTest} from '../../../fixtures/loginTest';
 import {pageEditorPagesTest} from '../../../fixtures/pageEditorPagesTest';
 import {pageManagementSiteTest} from '../../../fixtures/pageManagementSiteTest';
-import {clickAndExpectToBeHidden} from '../../../utils/clickAndExpectToBeHidden';
-import {clickAndExpectToBeVisible} from '../../../utils/clickAndExpectToBeVisible';
 import {getRandomInt} from '../../../utils/getRandomInt';
 import getRandomString from '../../../utils/getRandomString';
 import addApprovedStructuredContent from '../../../utils/structured-content/addApprovedStructuredContent';
@@ -76,33 +74,10 @@ test('Allows selecting specific repeatable field when mapping', async ({
 
 	await pageEditorPage.selectEditable(headingId, 'element-text');
 
-	await pageEditorPage.selectItemMappingButton.click();
-
-	const webContentOption = page
-		.frameLocator('iframe[title="Select"]')
-		.getByRole('menuitem', {exact: true, name: 'Web Content'});
-
-	if (
-		await webContentOption.evaluate(
-			(element) => !element.classList.contains('active')
-		)
-	) {
-		await webContentOption.click();
-	}
-
-	const folderCard = page
-		.frameLocator('iframe[title="Select"]')
-		.getByRole('link', {name: 'Animals'});
-
-	const articleCard = page
-		.frameLocator('iframe[title="Select"]')
-		.getByText('Animal 01', {exact: false});
-
-	await clickAndExpectToBeVisible({target: articleCard, trigger: folderCard});
-
-	await clickAndExpectToBeHidden({
-		target: page.locator('.modal-dialog'),
-		trigger: articleCard,
+	await pageEditorPage.setMappedItem({
+		entity: 'Web Content',
+		entry: 'Animal 01 - Dogs and Cats categories',
+		folder: 'Animals',
 	});
 
 	await page
