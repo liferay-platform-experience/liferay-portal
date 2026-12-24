@@ -33,6 +33,7 @@ page import="com.liferay.portal.language.override.web.internal.display.LanguageI
 page import="com.liferay.portal.language.override.web.internal.display.context.EditDisplayContext" %><%@
 page import="com.liferay.portal.language.override.web.internal.display.context.ViewDisplayContext" %><%@
 page import="com.liferay.portal.language.override.web.internal.display.context.ViewManagementToolbarDisplayContext" %><%@
+page import="com.liferay.product.navigation.control.menu.constants.ProductNavigationControlMenuWebKeys" %><%@
 page import="com.liferay.taglib.search.ResultRow" %>
 
 <%@ page import="java.util.Locale" %><%@
