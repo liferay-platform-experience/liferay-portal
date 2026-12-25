@@ -157,8 +157,8 @@ public class CMSSidebarFragmentRenderer extends BaseSectionFragmentRenderer {
 					"class=\"c-slideout-show sidebar sidebar-light ",
 					"skeleton\"><svg class=\"cms-sidebar-skeleton-image\">",
 					"<use href=\"", themeDisplay.getPathThemeImages(),
-					"/skeletons/homes_side_navigation.svg",
-					"#homes-side-navigation\" /></svg></section></div>"));
+					"/skeletons/unified_sidebar.svg",
+					"#unified-sidebar\" /></svg></section></div>"));
 		}
 
 		try {

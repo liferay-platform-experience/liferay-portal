@@ -425,6 +425,37 @@ public class ProductMenuSidebarDisplayContextTest {
 	}
 
 	@Test
+	public void testGetSkeletonId() throws Exception {
+		long scopeGroupId = RandomTestUtil.randomLong();
+
+		ReflectionTestUtil.setFieldValue(
+			_themeDisplay, "_scopeGroupId", scopeGroupId);
+
+		try (MockedStatic<SessionClicks> sessionClicksMockedStatic =
+				Mockito.mockStatic(SessionClicks.class)) {
+
+			sessionClicksMockedStatic.when(
+				() -> SessionClicks.get(
+					Mockito.any(HttpServletRequest.class), Mockito.anyString(),
+					Mockito.eq(StringPool.BLANK))
+			).thenReturn(
+				String.valueOf(scopeGroupId)
+			);
+
+			Assert.assertEquals(
+				"unified-sidebar-site",
+				_productMenuSidebarDisplayContext.getSkeletonId());
+
+			ReflectionTestUtil.setFieldValue(
+				_productMenuSidebarDisplayContext, "_showPageTree", true);
+
+			Assert.assertEquals(
+				"unified-sidebar-page-tree",
+				_productMenuSidebarDisplayContext.getSkeletonId());
+		}
+	}
+
+	@Test
 	public void testIsPageTreeVisibleIgnoresTheStateOfAnotherSite() {
 		ReflectionTestUtil.setFieldValue(
 			_themeDisplay, "_scopeGroupId", RandomTestUtil.randomLong());
