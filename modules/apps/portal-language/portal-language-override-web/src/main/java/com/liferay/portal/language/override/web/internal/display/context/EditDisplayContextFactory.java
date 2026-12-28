@@ -18,6 +18,7 @@ import com.liferay.portal.language.override.provider.PLOOriginalTranslationProvi
 import com.liferay.portal.language.override.service.PLOEntryLocalService;
 
 import jakarta.portlet.RenderRequest;
+import jakarta.portlet.RenderResponse;
 
 import java.util.Locale;
 
@@ -36,7 +37,9 @@ public class EditDisplayContextFactory {
 		_portal = portal;
 	}
 
-	public EditDisplayContext create(RenderRequest renderRequest) {
+	public EditDisplayContext create(
+		RenderRequest renderRequest, RenderResponse renderResponse) {
+
 		EditDisplayContext editDisplayContext = new EditDisplayContext();
 
 		long companyId = _portal.getCompanyId(renderRequest);
@@ -45,7 +48,9 @@ public class EditDisplayContextFactory {
 			LanguageUtil.getCompanyAvailableLocales(companyId));
 
 		editDisplayContext.setBackURL(
-			ParamUtil.getString(renderRequest, "backURL"));
+			ParamUtil.getString(
+				renderRequest, "backURL",
+				String.valueOf(renderResponse.createRenderURL())));
 
 		String key = ParamUtil.getString(renderRequest, "key");
 
