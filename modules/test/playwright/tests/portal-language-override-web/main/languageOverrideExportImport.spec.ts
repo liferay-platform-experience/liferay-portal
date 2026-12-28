@@ -10,6 +10,7 @@ import {languageOverridePageTest} from '../../../fixtures/languageOverridePageTe
 import {loginTest} from '../../../fixtures/loginTest';
 import {TLanguageKey} from '../../../pages/portal-language-override-web/LanguageOverridePage';
 import getRandomString from '../../../utils/getRandomString';
+import {expectNavigationMenusToBeHidden} from '../../../utils/productMenu';
 import {readFileFromZip} from '../../../utils/zip';
 
 export const test = mergeTests(loginTest(), languageOverridePageTest);
@@ -73,8 +74,8 @@ test('LPD-33373 assert that overriden translations can be exported', async ({
 
 test(
 	'Can import a language.properties file',
-	{tag: '@LPD-55263'},
-	async ({languageOverridePage}) => {
+	{tag: ['@LPD-123008', '@LPD-55263']},
+	async ({languageOverridePage, page}) => {
 		await languageOverridePage.goto();
 
 		await languageOverridePage.importLanguageFile({
@@ -84,6 +85,8 @@ test(
 				'/dependencies/language-with-invalid-format.properties'
 			),
 		});
+
+		await expectNavigationMenusToBeHidden(page);
 
 		await languageOverridePage.importLanguageFile({
 			expectedErrorMessage:
