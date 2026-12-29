@@ -41,7 +41,8 @@ function getGlobalMenuButton(page: Page) {
 function getProductMenu(page: Page) {
 	return page
 		.getByLabel('Product Menu', {exact: true})
-		.or(page.locator('[data-qa-id="sideNavigation"]'));
+		.or(page.locator('[data-qa-id="sideNavigation"]'))
+		.or(page.locator('[data-qa-id="cmsSidebar"]'));
 }
 
 export function getSidebarToggler(page: Page) {

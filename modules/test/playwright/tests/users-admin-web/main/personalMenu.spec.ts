@@ -8,6 +8,7 @@ import path from 'path';
 
 import {accountSettingsPagesTest} from '../../../fixtures/accountSettingsPagesTest';
 import {dataApiHelpersTest} from '../../../fixtures/dataApiHelpersTest';
+import {featureFlagsTest} from '../../../fixtures/featureFlagsTest';
 import {instanceSettingsPagesTest} from '../../../fixtures/instanceSettingsPagesTest';
 import {loginTest} from '../../../fixtures/loginTest';
 import {usersAndOrganizationsPagesTest} from '../../../fixtures/usersAndOrganizationsPagesTest';
@@ -19,12 +20,20 @@ import {
 	performUserSwitch,
 	userData,
 } from '../../../utils/performLogin';
+import {PORTLET_URLS} from '../../../utils/portletUrls';
+import {closeProductMenu, openProductMenu} from '../../../utils/productMenu';
 import {waitForAlert} from '../../../utils/waitForAlert';
 
 export const test = mergeTests(
 	accountSettingsPagesTest,
 	dataApiHelpersTest,
 	instanceSettingsPagesTest,
+	loginTest(),
+	usersAndOrganizationsPagesTest
+);
+
+const unifiedNavigationTest = mergeTests(
+	featureFlagsTest({'LPD-88120': {enabled: true}}),
 	loginTest(),
 	usersAndOrganizationsPagesTest
 );
@@ -204,6 +213,8 @@ test(
 			await page.goto(
 				`${liferayConfig.environment.baseUrl}/group/control_panel/manage/-/com_liferay_users_admin_web_portlet_UsersAdminPortlet`
 			);
+
+			await expect(personalMenuPage.controlMenuAvatar).toBeVisible();
 
 			await renderNotifications();
 		});
@@ -546,5 +557,23 @@ test(
 
 		await expect(personalMenuPage.myDashboardMenuItem).not.toBeVisible();
 		await expect(personalMenuPage.myProfileMenuItem).not.toBeVisible();
+	}
+);
+
+unifiedNavigationTest(
+	'Personal menu is shown only in the sidebar when unified navigation is on',
+	{tag: '@LPD-120933'},
+	async ({page, personalMenuPage}) => {
+		await page.goto(PORTLET_URLS.sites);
+
+		try {
+			await openProductMenu(page);
+
+			await expect(personalMenuPage.sidebarAvatar).toBeVisible();
+			await expect(personalMenuPage.controlMenuAvatar).toBeHidden();
+		}
+		finally {
+			await closeProductMenu(page);
+		}
 	}
 );

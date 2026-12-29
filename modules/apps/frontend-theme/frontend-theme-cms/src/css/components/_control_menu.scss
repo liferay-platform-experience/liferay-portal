@@ -17,6 +17,12 @@
 	}
 }
 
+body.cms-unified-sidebar-enabled {
+	.cms-control-menu .tbar-item:has(.user-avatar-link) {
+		display: none;
+	}
+}
+
 .top-bar {
 	top: var(--control-menu-container-height);
 }

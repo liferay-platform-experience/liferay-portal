@@ -39,7 +39,7 @@ public class CMSSidebarUtil {
 		return Objects.equals(sidebarState, "open");
 	}
 
-	public static boolean isUnifiedSidebarLayout(
+	public static boolean isUnifiedSidebarEnabled(
 		HttpServletRequest httpServletRequest) {
 
 		ThemeDisplay themeDisplay =
@@ -55,9 +55,19 @@ public class CMSSidebarUtil {
 
 		Group group = themeDisplay.getScopeGroup();
 
-		if (!group.isCMS()) {
+		return group.isCMS();
+	}
+
+	public static boolean isUnifiedSidebarLayout(
+		HttpServletRequest httpServletRequest) {
+
+		if (!isUnifiedSidebarEnabled(httpServletRequest)) {
 			return false;
 		}
+
+		ThemeDisplay themeDisplay =
+			(ThemeDisplay)httpServletRequest.getAttribute(
+				WebKeys.THEME_DISPLAY);
 
 		Layout layout = themeDisplay.getLayout();
 
