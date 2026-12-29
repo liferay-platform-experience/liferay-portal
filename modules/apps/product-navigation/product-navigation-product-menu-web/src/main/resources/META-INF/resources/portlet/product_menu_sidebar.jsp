@@ -16,7 +16,7 @@ ProductMenuSidebarDisplayContext productMenuSidebarDisplayContext = new ProductM
 		<div class="c-slideout c-slideout-fixed c-slideout-height-full c-slideout-start">
 			<section class="c-slideout-show sidebar sidebar-light skeleton" data-qa-id="sideNavigation" data-testid="sideNavigation">
 				<svg class="product-menu-sidebar-skeleton">
-					<use href="<%= String.format("%s/skeletons/homes_side_navigation.svg#homes-side-navigation", themeDisplay.getPathThemeImages()) %>" />
+					<use href="<%= String.format("%s/skeletons/unified_sidebar.svg#%s", themeDisplay.getPathThemeImages(), productMenuSidebarDisplayContext.getSkeletonId()) %>" />
 				</svg>
 			</section>
 		</div>

@@ -13,6 +13,7 @@ import com.liferay.application.list.display.context.logic.PanelCategoryHelper;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
+import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.SessionClicks;
@@ -188,6 +189,20 @@ public class SideNavigationDisplayContextTest {
 			PanelCategoryKeys.CONTROL_PANEL_USERS, categoryPropsItem.get("id"));
 
 		Assert.assertEquals(propsItems.toString(), 3, propsItems.size());
+	}
+
+	@Test
+	public void testGetSkeletonId() {
+		Assert.assertEquals(
+			"unified-sidebar-control-panel",
+			_sideNavigationDisplayContext.getSkeletonId());
+
+		ReflectionTestUtil.setFieldValue(
+			_sideNavigationDisplayContext, "_panelCategory",
+			_createPanelCategory(RandomTestUtil.randomString()));
+
+		Assert.assertEquals(
+			"unified-sidebar", _sideNavigationDisplayContext.getSkeletonId());
 	}
 
 	@Test
