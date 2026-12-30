@@ -5,6 +5,7 @@
 
 package com.liferay.site.cms.site.initializer.internal.fragment.renderer;
 
+import com.liferay.depot.model.DepotEntry;
 import com.liferay.fragment.renderer.FragmentRenderer;
 import com.liferay.fragment.renderer.FragmentRendererContext;
 import com.liferay.object.constants.ObjectEntryFolderConstants;
@@ -14,10 +15,12 @@ import com.liferay.object.service.ObjectEntryFolderLocalService;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermissionRegistryUtil;
+import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.HashMapBuilder;
@@ -163,6 +166,9 @@ public class PermissionsComponentSectionFragmentRenderer
 		).put(
 			"classPK", classPK
 		).put(
+			"defaultPermissionsParent",
+			_getDefaultPermissionsParent(className, classPK, themeDisplay)
+		).put(
 			"defaultSections", _getDefaultSections(className, classPK)
 		).put(
 			"roles",
@@ -175,6 +181,56 @@ public class PermissionsComponentSectionFragmentRenderer
 
 				return PermissionUtil.getRoles(themeDisplay);
 			}
+		).build();
+	}
+
+	private Map<String, Object> _getDefaultPermissionsParent(
+			String className, long classPK, ThemeDisplay themeDisplay)
+		throws Exception {
+
+		if (!Objects.equals(className, ObjectEntryFolder.class.getName())) {
+			return null;
+		}
+
+		ObjectEntryFolder objectEntryFolder =
+			_objectEntryFolderLocalService.getObjectEntryFolder(classPK);
+
+		if (objectEntryFolder.getGroupId() == 0) {
+			return null;
+		}
+
+		ObjectEntryFolder parentObjectEntryFolder =
+			_objectEntryFolderLocalService.fetchObjectEntryFolder(
+				objectEntryFolder.getParentObjectEntryFolderId());
+
+		if ((parentObjectEntryFolder != null) &&
+			!Objects.equals(
+				parentObjectEntryFolder.getExternalReferenceCode(),
+				ObjectEntryFolderConstants.EXTERNAL_REFERENCE_CODE_CONTENTS) &&
+			!Objects.equals(
+				parentObjectEntryFolder.getExternalReferenceCode(),
+				ObjectEntryFolderConstants.EXTERNAL_REFERENCE_CODE_FILES)) {
+
+			return HashMapBuilder.<String, Object>put(
+				"classExternalReferenceCode",
+				parentObjectEntryFolder.getExternalReferenceCode()
+			).put(
+				"className", ObjectEntryFolder.class.getName()
+			).put(
+				"name",
+				parentObjectEntryFolder.getLabel(themeDisplay.getLocale())
+			).build();
+		}
+
+		Group group = _groupLocalService.getGroup(
+			objectEntryFolder.getGroupId());
+
+		return HashMapBuilder.<String, Object>put(
+			"classExternalReferenceCode", group.getExternalReferenceCode()
+		).put(
+			"className", DepotEntry.class.getName()
+		).put(
+			"name", group.getDescriptiveName(themeDisplay.getLocale())
 		).build();
 	}
 
@@ -207,6 +263,9 @@ public class PermissionsComponentSectionFragmentRenderer
 
 		return ListUtil.fromArray("subfolders");
 	}
+
+	@Reference
+	private GroupLocalService _groupLocalService;
 
 	@Reference
 	private LayoutLocalService _layoutLocalService;
