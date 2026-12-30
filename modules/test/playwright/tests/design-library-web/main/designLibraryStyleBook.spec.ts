@@ -3,15 +3,13 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-import {Page, expect, mergeTests} from '@playwright/test';
+import {expect, mergeTests} from '@playwright/test';
 
 import {dataApiHelpersTest} from '../../../fixtures/dataApiHelpersTest';
 import {featureFlagsTest} from '../../../fixtures/featureFlagsTest';
 import {isolatedSiteTest} from '../../../fixtures/isolatedSiteTest';
 import {loginTest} from '../../../fixtures/loginTest';
 import {pagesAdminPagesTest} from '../../../fixtures/pagesAdminPagesTest';
-import {PagesAdminPage} from '../../../pages/layout-admin-web/PagesAdminPage';
-import {clickAndExpectToBeVisible} from '../../../utils/clickAndExpectToBeVisible';
 import getRandomString from '../../../utils/getRandomString';
 import {
 	performLoginViaApi,
@@ -30,28 +28,6 @@ const test = mergeTests(
 	}),
 	loginTest()
 );
-
-async function openSelectStyleBookDialog(
-	page: Page,
-	pageName: string,
-	pagesAdminPage: PagesAdminPage,
-	siteFriendlyUrlPath: string
-) {
-	await pagesAdminPage.goto(siteFriendlyUrlPath);
-
-	await pagesAdminPage.goToDesignTabConfiguration(pageName);
-
-	const selectStyleBookDialog = page.getByRole('dialog', {
-		name: 'Select Style Book',
-	});
-
-	await clickAndExpectToBeVisible({
-		target: selectStyleBookDialog,
-		trigger: page.getByRole('textbox', {name: 'Style Book'}),
-	});
-
-	return selectStyleBookDialog;
-}
 
 test(
 	'Can create a style book within a design library',
@@ -368,7 +344,7 @@ const testWithSite = mergeTests(test, isolatedSiteTest, pagesAdminPagesTest);
 testWithSite(
 	'Design library style books are filtered by page theme in the style book selector',
 	{tag: '@LPD-83671'},
-	async ({apiHelpers, designLibrariesPage, page, pagesAdminPage, site}) => {
+	async ({apiHelpers, designLibrariesPage, pagesAdminPage, site}) => {
 
 		// Create a design library
 
@@ -407,28 +383,33 @@ testWithSite(
 
 		// Check the selector before connecting
 
-		let selectStyleBookDialog = await openSelectStyleBookDialog(
-			page,
-			pageName,
-			pagesAdminPage,
-			site.friendlyUrlPath
-		);
+		await pagesAdminPage.goto(site.friendlyUrlPath);
+
+		await pagesAdminPage.goToDesignTabConfiguration(pageName);
+
+		await pagesAdminPage.openStyleBookSelector();
 
 		await expect(
-			selectStyleBookDialog.getByText('Styles from Classic Theme', {
-				exact: true,
-			})
+			pagesAdminPage.selectStyleBookDialog.getByText(
+				'Styles from Classic Theme',
+				{exact: true}
+			)
 		).toBeVisible();
 
 		await expect(
-			selectStyleBookDialog.getByText(classicStyleBookName, {exact: true})
+			pagesAdminPage.selectStyleBookDialog.getByText(
+				classicStyleBookName,
+				{exact: true}
+			)
 		).toBeHidden();
 
 		await expect(
-			selectStyleBookDialog.getByText(cmsStyleBookName, {exact: true})
+			pagesAdminPage.selectStyleBookDialog.getByText(cmsStyleBookName, {
+				exact: true,
+			})
 		).toBeHidden();
 
-		await selectStyleBookDialog.getByLabel('Close').click();
+		await pagesAdminPage.selectStyleBookDialog.getByLabel('Close').click();
 
 		// Connect the design library
 
@@ -439,21 +420,25 @@ testWithSite(
 
 		// Check the selector after connecting
 
-		selectStyleBookDialog = await openSelectStyleBookDialog(
-			page,
-			pageName,
-			pagesAdminPage,
-			site.friendlyUrlPath
-		);
+		await pagesAdminPage.goto(site.friendlyUrlPath);
+
+		await pagesAdminPage.goToDesignTabConfiguration(pageName);
+
+		await pagesAdminPage.openStyleBookSelector();
 
 		await expect(
-			selectStyleBookDialog.getByText(classicStyleBookName, {exact: true})
+			pagesAdminPage.selectStyleBookDialog.getByText(
+				classicStyleBookName,
+				{exact: true}
+			)
 		).toBeVisible();
 
 		await expect(
-			selectStyleBookDialog.getByText(cmsStyleBookName, {exact: true})
+			pagesAdminPage.selectStyleBookDialog.getByText(cmsStyleBookName, {
+				exact: true,
+			})
 		).toBeHidden();
 
-		await selectStyleBookDialog.getByLabel('Close').click();
+		await pagesAdminPage.selectStyleBookDialog.getByLabel('Close').click();
 	}
 );
