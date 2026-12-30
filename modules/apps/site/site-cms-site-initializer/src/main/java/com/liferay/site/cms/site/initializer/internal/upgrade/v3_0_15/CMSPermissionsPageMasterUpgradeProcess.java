@@ -36,6 +36,7 @@ public class CMSPermissionsPageMasterUpgradeProcess extends UpgradeProcess {
 
 	private void _removeMasterLayoutPageTemplateEntry(Layout layout)
 		throws Exception {
+
 		_layoutLocalService.updateMasterLayoutPageTemplateEntry(
 			layout.getGroupId(), layout.isPrivateLayout(), layout.getLayoutId(),
 			StringPool.BLANK, StringPool.BLANK);
