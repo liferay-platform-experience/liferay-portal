@@ -12,6 +12,12 @@ export type DefaultSection = 'contents' | 'files' | 'subfolders';
 
 export const OWN_PERMISSIONS = 'own-permissions';
 
+export interface DefaultPermissionsParent {
+	classExternalReferenceCode: string;
+	className: string;
+	name: string;
+}
+
 export interface PermissionsSource {
 	errorMessage: string;
 	load: () => Promise<Record<string, RoleSelectedActions>>;
@@ -25,6 +31,8 @@ export interface PermissionsSection {
 	description?: string;
 	key: string;
 	label: string;
+	loadParentDefaultPermissions?: () => Promise<RoleSelectedActions>;
+	origin?: string;
 	source?: PermissionsSource;
 }
 

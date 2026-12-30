@@ -6,6 +6,7 @@
 import {OBJECT_ENTRY_FOLDER_CLASS_NAME} from '../../common/utils/constants';
 import {ActionsMap} from '../default_permission/DefaultPermissionTypes';
 import {
+	DefaultPermissionsParent,
 	DefaultSection,
 	OWN_PERMISSIONS,
 	PermissionsPageConfig,
@@ -44,14 +45,17 @@ function getOwnSection({
 	actions,
 	className,
 	classPK,
+	defaultPermissionsParent,
 }: {
 	actions: ActionsMap;
 	className: string;
 	classPK: number;
+	defaultPermissionsParent?: DefaultPermissionsParent;
 }): PermissionsSection {
 	if (className === OBJECT_ENTRY_FOLDER_CLASS_NAME) {
 		return new FolderOwnPermissionSection({
 			actions,
+			defaultPermissionsParent,
 			objectEntryFolderId: classPK,
 		});
 	}
@@ -68,12 +72,14 @@ export default function getPermissionsPageConfig({
 	classExternalReferenceCode,
 	className,
 	classPK,
+	defaultPermissionsParent,
 	defaultSections,
 }: {
 	actions: ActionsMap;
 	classExternalReferenceCode: string;
 	className: string;
 	classPK: number;
+	defaultPermissionsParent?: DefaultPermissionsParent;
 	defaultSections: DefaultSection[];
 }): PermissionsPageConfig {
 	const defaultPermissionsSource = getDefaultPermissionsSource({
@@ -83,7 +89,12 @@ export default function getPermissionsPageConfig({
 
 	return {
 		sections: [
-			getOwnSection({actions, className, classPK}),
+			getOwnSection({
+				actions,
+				className,
+				classPK,
+				defaultPermissionsParent,
+			}),
 			...defaultSections.map((defaultSection) =>
 				getDefaultSection({
 					actions,
