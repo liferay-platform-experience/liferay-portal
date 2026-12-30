@@ -10,6 +10,7 @@ import {openToast} from 'frontend-js-components-web';
 import {fetch, navigate} from 'frontend-js-web';
 import React from 'react';
 
+import {DEPOT_CLASS_NAME} from '../../../../src/main/resources/META-INF/resources/js/common/utils/constants';
 import Permissions from '../../../../src/main/resources/META-INF/resources/js/main_view/permissions/Permissions';
 
 jest.mock('frontend-js-components-web', () => ({
@@ -47,6 +48,8 @@ const FOLDER_PERMISSIONS_RESPONSE = {
 	ok: true,
 	status: 200,
 };
+
+const PARENT_EXTERNAL_REFERENCE_CODE = 'PARENT_ERC';
 
 const OK_RESPONSE = {
 	json: async () => ({}),
@@ -107,6 +110,20 @@ function _mockFolderPermissions() {
 	mockFetch.mockResolvedValueOnce(FOLDER_PERMISSIONS_RESPONSE);
 }
 
+function _mockParentDefaultPermissions(defaultPermissions?: object) {
+	mockFetch.mockImplementation(async (url: string) => {
+		if (url.endsWith('/permissions')) {
+			return FOLDER_PERMISSIONS_RESPONSE;
+		}
+
+		if (url.includes(PARENT_EXTERNAL_REFERENCE_CODE)) {
+			return _getDefaultPermissionsResponse(defaultPermissions);
+		}
+
+		return _getDefaultPermissionsResponse();
+	});
+}
+
 function _mockRequests({
 	defaultPermissions,
 	saveDefaultPermissions = async () => OK_RESPONSE,
@@ -141,7 +158,14 @@ async function _toggleOwnAndContentsPermissions() {
 	await userEvent.click(await _findCheckbox('Space Member', 'VIEW'));
 }
 
-function _renderFolder(defaultSections = ['subfolders', 'contents']) {
+function _renderFolder(
+	defaultSections = ['subfolders', 'contents'],
+	defaultPermissionsParent?: {
+		classExternalReferenceCode: string;
+		className: string;
+		name: string;
+	}
+) {
 	return render(
 		<Permissions
 			actions={ACTIONS}
@@ -149,6 +173,7 @@ function _renderFolder(defaultSections = ['subfolders', 'contents']) {
 			classExternalReferenceCode={FOLDER_EXTERNAL_REFERENCE_CODE}
 			className={FOLDER_CLASS_NAME}
 			classPK={1}
+			defaultPermissionsParent={defaultPermissionsParent}
 			defaultSections={defaultSections as any}
 			roles={ROLES}
 		/>
@@ -317,12 +342,129 @@ describe('Permissions', () => {
 		_renderFolder();
 
 		expect(
+			screen
+				.getByText('these-permissions-are-only-applied-to-this-folder')
+				.closest('.alert-info')
+		).toBeInTheDocument();
+
+		await screen.findByText('Space Member');
+	});
+
+	it('tells when the folder permissions match the parent folder defaults', async () => {
+		_mockParentDefaultPermissions({
+			OBJECT_ENTRY_FOLDERS: {'Space Member': ['VIEW']},
+		});
+
+		_renderFolder(['subfolders'], {
+			classExternalReferenceCode: PARENT_EXTERNAL_REFERENCE_CODE,
+			className: FOLDER_CLASS_NAME,
+			name: 'Parent Folder',
+		});
+
+		expect(
+			(
+				await screen.findByText(
+					'these-permissions-are-only-applied-to-this-folder-and-match-the-defaults'
+				)
+			).closest('.alert-info')
+		).toBeInTheDocument();
+		expect(
+			screen.getByText(
+				'this-folder-got-its-permissions-from-the-folder-x-when-it-was-created-moved-or-last-applied changes-to-the-parent-do-not-affect-it'
+			)
+		).toBeInTheDocument();
+		expect(
+			screen.queryByText(
+				'these-permissions-are-only-applied-to-this-folder'
+			)
+		).not.toBeInTheDocument();
+	});
+
+	it('tells when the folder permissions differ from the space defaults', async () => {
+		_mockParentDefaultPermissions({
+			OBJECT_ENTRY_FOLDERS: {'Space Member': ['UPDATE', 'VIEW']},
+		});
+
+		_renderFolder(['subfolders'], {
+			classExternalReferenceCode: PARENT_EXTERNAL_REFERENCE_CODE,
+			className: DEPOT_CLASS_NAME,
+			name: 'Space',
+		});
+
+		expect(
+			await screen.findByText(
+				'these-permissions-are-only-applied-to-this-folder-and-differ-from-the-defaults'
+			)
+		).toBeInTheDocument();
+		expect(
+			screen.getByText(
+				'this-folder-got-its-permissions-from-the-space-x-when-it-was-created-moved-or-last-applied changes-to-the-parent-do-not-affect-it'
+			)
+		).toBeInTheDocument();
+	});
+
+	it('tells whether the folder permissions match the defaults while they are changed', async () => {
+		_mockParentDefaultPermissions({
+			OBJECT_ENTRY_FOLDERS: {'Space Member': ['VIEW']},
+		});
+
+		_renderFolder(['subfolders'], {
+			classExternalReferenceCode: PARENT_EXTERNAL_REFERENCE_CODE,
+			className: DEPOT_CLASS_NAME,
+			name: 'Space',
+		});
+
+		await screen.findByText(
+			'these-permissions-are-only-applied-to-this-folder-and-match-the-defaults'
+		);
+
+		await userEvent.click(_getCheckbox('Space Member', 'UPDATE'));
+
+		expect(
+			screen.getByText(
+				'these-permissions-are-only-applied-to-this-folder-and-differ-from-the-defaults'
+			)
+		).toBeInTheDocument();
+
+		await userEvent.click(_getCheckbox('Space Member', 'UPDATE'));
+
+		expect(
+			screen.getByText(
+				'these-permissions-are-only-applied-to-this-folder-and-match-the-defaults'
+			)
+		).toBeInTheDocument();
+	});
+
+	it('describes the folder section without the defaults when the parent has none', async () => {
+		const consoleError = jest
+			.spyOn(console, 'error')
+			.mockImplementation(() => {});
+
+		_mockParentDefaultPermissions();
+
+		_renderFolder(['subfolders'], {
+			classExternalReferenceCode: PARENT_EXTERNAL_REFERENCE_CODE,
+			className: DEPOT_CLASS_NAME,
+			name: 'Space',
+		});
+
+		await screen.findByText('Space Member');
+
+		await waitFor(() => expect(consoleError).toHaveBeenCalled());
+
+		expect(
 			screen.getByText(
 				'these-permissions-are-only-applied-to-this-folder'
 			)
 		).toBeInTheDocument();
+		expect(
+			screen.queryByText(
+				'these-permissions-are-only-applied-to-this-folder-and-match-the-defaults'
+			)
+		).not.toBeInTheDocument();
+		expect(openToast).not.toHaveBeenCalled();
 
-		await screen.findByText('Space Member');
+		consoleError.mockRestore();
 	});
 
 	it('describes the defaults sections', async () => {

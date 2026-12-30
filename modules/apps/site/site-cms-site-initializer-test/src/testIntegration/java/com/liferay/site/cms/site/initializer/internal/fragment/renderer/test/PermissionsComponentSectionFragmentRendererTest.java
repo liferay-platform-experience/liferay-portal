@@ -104,7 +104,7 @@ public class PermissionsComponentSectionFragmentRendererTest {
 	}
 
 	@Test
-	@TestInfo("LPD-116791")
+	@TestInfo({"LPD-116791", "LPD-116795"})
 	public void testGetProps() throws Exception {
 		ObjectEntryFolder objectEntryFolder = _addObjectEntryFolder(
 			ObjectEntryFolderConstants.EXTERNAL_REFERENCE_CODE_CONTENTS);
@@ -143,6 +143,19 @@ public class PermissionsComponentSectionFragmentRendererTest {
 			ObjectEntryFolder.class.getName(), props.get("className"));
 		Assert.assertEquals(
 			objectEntryFolder.getObjectEntryFolderId(), props.get("classPK"));
+
+		Group group = _groupLocalService.getGroup(_depotEntry.getGroupId());
+
+		Assert.assertEquals(
+			HashMapBuilder.<String, Object>put(
+				"classExternalReferenceCode", group.getExternalReferenceCode()
+			).put(
+				"className", DepotEntry.class.getName()
+			).put(
+				"name", group.getDescriptiveName(LocaleUtil.getDefault())
+			).build(),
+			props.get("defaultPermissionsParent"));
+
 		Assert.assertEquals(
 			Arrays.asList("subfolders", "contents"),
 			props.get("defaultSections"));
@@ -179,6 +192,35 @@ public class PermissionsComponentSectionFragmentRendererTest {
 	}
 
 	@Test
+	@TestInfo("LPD-116795")
+	public void testGetPropsWithNestedObjectEntryFolder() throws Exception {
+		ObjectEntryFolder parentObjectEntryFolder = _addObjectEntryFolder(
+			ObjectEntryFolderConstants.EXTERNAL_REFERENCE_CODE_CONTENTS);
+
+		ObjectEntryFolder objectEntryFolder =
+			ObjectEntryFolderTestUtil.addObjectEntryFolder(
+				_depotEntry.getGroupId(),
+				parentObjectEntryFolder.getObjectEntryFolderId());
+
+		Map<String, Object> props = _getProps(
+			ObjectEntryFolder.class.getName(),
+			objectEntryFolder.getObjectEntryFolderId(),
+			RandomTestUtil.randomString());
+
+		Assert.assertEquals(
+			HashMapBuilder.<String, Object>put(
+				"classExternalReferenceCode",
+				parentObjectEntryFolder.getExternalReferenceCode()
+			).put(
+				"className", ObjectEntryFolder.class.getName()
+			).put(
+				"name",
+				parentObjectEntryFolder.getLabel(LocaleUtil.getDefault())
+			).build(),
+			props.get("defaultPermissionsParent"));
+	}
+
+	@Test
 	@TestInfo("LPD-116791")
 	public void testGetPropsWithObjectEntry() throws Exception {
 		ObjectEntry objectEntry = _addObjectEntry();
@@ -190,6 +232,7 @@ public class PermissionsComponentSectionFragmentRendererTest {
 		Assert.assertEquals(Collections.emptyMap(), props.get("actions"));
 		Assert.assertEquals(
 			StringPool.BLANK, props.get("classExternalReferenceCode"));
+		Assert.assertNull(props.get("defaultPermissionsParent"));
 		Assert.assertEquals(
 			Collections.emptyList(), props.get("defaultSections"));
 		Assert.assertArrayEquals(

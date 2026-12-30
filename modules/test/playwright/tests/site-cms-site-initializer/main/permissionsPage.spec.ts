@@ -147,3 +147,78 @@ test(
 		});
 	}
 );
+
+test(
+	'Tells whether the folder permissions match the defaults',
+	{tag: '@LPD-116795'},
+	async ({apiHelpers, page}) => {
+		const checkbox = page.getByLabel(
+			'Give Update permission to users with the Power User role.',
+			{exact: true}
+		);
+		const differText = page.getByText(
+			'These permissions are only applied to this folder and differ from the defaults.'
+		);
+		const matchText = page.getByText(
+			'These permissions are only applied to this folder and match the defaults.'
+		);
+
+		const {folder, parentFolder} = await test.step<{
+			folder: {id: number};
+			parentFolder: {title: string};
+		}>('Add a folder inside another folder of a space', async () => {
+			const space = await apiHelpers.headlessAssetLibrary.createSpace();
+
+			const parentObjectEntryFolder =
+				await apiHelpers.objectFolder.createObjectEntryFolder({
+					parentObjectEntryFolderExternalReferenceCode: 'L_CONTENTS',
+					scopeKey: space.name,
+					title: getRandomString(),
+				});
+
+			const objectEntryFolder =
+				await apiHelpers.objectFolder.createObjectEntryFolder({
+					parentObjectEntryFolderExternalReferenceCode:
+						parentObjectEntryFolder.externalReferenceCode,
+					scopeKey: space.name,
+					title: getRandomString(),
+				});
+
+			return {
+				folder: objectEntryFolder,
+				parentFolder: parentObjectEntryFolder,
+			};
+		});
+
+		const permissionsURL = `/web/cms/permissions?className=com.liferay.object.model.ObjectEntryFolder&classPK=${folder.id}`;
+
+		await test.step('A new folder matches the defaults of its parent', async () => {
+			await page.goto(permissionsURL);
+
+			await expect(matchText).toBeVisible();
+			await expect(
+				page.getByText(
+					`This folder got its permissions from the folder ${parentFolder.title} when it was created, moved, or last applied. Changes to the parent do not affect it.`
+				)
+			).toBeVisible();
+		});
+
+		await test.step('A saved change differs from the defaults', async () => {
+			await checkbox.click();
+
+			await expect(differText).toBeVisible();
+
+			await page.getByRole('button', {name: 'Save'}).click();
+
+			await expect(
+				page.getByText(
+					'Permissions were saved. New items created inside will use the updated defaults.'
+				)
+			).toBeVisible();
+
+			await page.goto(permissionsURL);
+
+			await expect(differText).toBeVisible();
+		});
+	}
+);
