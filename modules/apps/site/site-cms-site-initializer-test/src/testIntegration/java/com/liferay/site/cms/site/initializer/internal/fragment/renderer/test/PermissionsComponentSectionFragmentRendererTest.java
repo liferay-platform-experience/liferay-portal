@@ -174,6 +174,10 @@ public class PermissionsComponentSectionFragmentRendererTest {
 		Assert.assertFalse(
 			roles.containsKey(DepotRolesConstants.DESIGN_LIBRARY_OWNER));
 		Assert.assertTrue(roles.containsKey(RoleConstants.GUEST));
+
+		// Nested object entry folder
+
+		_testGetPropsWithNestedObjectEntryFolder();
 	}
 
 	@Test
@@ -189,35 +193,6 @@ public class PermissionsComponentSectionFragmentRendererTest {
 
 		Assert.assertEquals(
 			Arrays.asList("subfolders", "files"), props.get("defaultSections"));
-	}
-
-	@Test
-	@TestInfo("LPD-116795")
-	public void testGetPropsWithNestedObjectEntryFolder() throws Exception {
-		ObjectEntryFolder parentObjectEntryFolder = _addObjectEntryFolder(
-			ObjectEntryFolderConstants.EXTERNAL_REFERENCE_CODE_CONTENTS);
-
-		ObjectEntryFolder objectEntryFolder =
-			ObjectEntryFolderTestUtil.addObjectEntryFolder(
-				_depotEntry.getGroupId(),
-				parentObjectEntryFolder.getObjectEntryFolderId());
-
-		Map<String, Object> props = _getProps(
-			ObjectEntryFolder.class.getName(),
-			objectEntryFolder.getObjectEntryFolderId(),
-			RandomTestUtil.randomString());
-
-		Assert.assertEquals(
-			HashMapBuilder.<String, Object>put(
-				"classExternalReferenceCode",
-				parentObjectEntryFolder.getExternalReferenceCode()
-			).put(
-				"className", ObjectEntryFolder.class.getName()
-			).put(
-				"name",
-				parentObjectEntryFolder.getLabel(LocaleUtil.getDefault())
-			).build(),
-			props.get("defaultPermissionsParent"));
 	}
 
 	@Test
@@ -412,6 +387,33 @@ public class PermissionsComponentSectionFragmentRendererTest {
 					_depotEntry.getCompanyId());
 
 		return objectEntryFolder.getObjectEntryFolderId();
+	}
+
+	private void _testGetPropsWithNestedObjectEntryFolder() throws Exception {
+		ObjectEntryFolder parentObjectEntryFolder = _addObjectEntryFolder(
+			ObjectEntryFolderConstants.EXTERNAL_REFERENCE_CODE_CONTENTS);
+
+		ObjectEntryFolder objectEntryFolder =
+			ObjectEntryFolderTestUtil.addObjectEntryFolder(
+				_depotEntry.getGroupId(),
+				parentObjectEntryFolder.getObjectEntryFolderId());
+
+		Map<String, Object> props = _getProps(
+			ObjectEntryFolder.class.getName(),
+			objectEntryFolder.getObjectEntryFolderId(),
+			RandomTestUtil.randomString());
+
+		Assert.assertEquals(
+			HashMapBuilder.<String, Object>put(
+				"classExternalReferenceCode",
+				parentObjectEntryFolder.getExternalReferenceCode()
+			).put(
+				"className", ObjectEntryFolder.class.getName()
+			).put(
+				"name",
+				parentObjectEntryFolder.getLabel(LocaleUtil.getDefault())
+			).build(),
+			props.get("defaultPermissionsParent"));
 	}
 
 	@Inject
