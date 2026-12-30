@@ -83,7 +83,9 @@ public class CMSPermissionsPageMasterUpgradeProcessTest {
 			masterLayoutPageTemplateEntry.getExternalReferenceCode(), layout);
 
 		UpgradeProcess upgradeProcess = UpgradeTestUtil.getUpgradeStep(
-			_upgradeStepRegistrator, _CLASS_NAME);
+			_upgradeStepRegistrator,
+			"com.liferay.site.cms.site.initializer.internal.upgrade.v3_0_15." +
+				"CMSPermissionsPageMasterUpgradeProcess");
 
 		upgradeProcess.upgrade();
 
@@ -121,10 +123,6 @@ public class CMSPermissionsPageMasterUpgradeProcessTest {
 			draftLayout.getLayoutId(), masterLayoutPageTemplateEntryERC,
 			StringPool.BLANK);
 	}
-
-	private static final String _CLASS_NAME =
-		"com.liferay.site.cms.site.initializer.internal.upgrade.v3_0_15." +
-			"CMSPermissionsPageMasterUpgradeProcess";
 
 	private static Company _company;
 

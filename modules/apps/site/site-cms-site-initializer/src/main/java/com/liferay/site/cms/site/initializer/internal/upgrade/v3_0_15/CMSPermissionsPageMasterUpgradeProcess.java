@@ -34,7 +34,8 @@ public class CMSPermissionsPageMasterUpgradeProcess extends UpgradeProcess {
 		_companyLocalService.forEachCompanyId(this::_upgradeCompany);
 	}
 
-	private void _removeMasterLayout(Layout layout) throws Exception {
+	private void _removeMasterLayoutPageTemplateEntry(Layout layout)
+		throws Exception {
 		_layoutLocalService.updateMasterLayoutPageTemplateEntry(
 			layout.getGroupId(), layout.isPrivateLayout(), layout.getLayoutId(),
 			StringPool.BLANK, StringPool.BLANK);
@@ -55,12 +56,12 @@ public class CMSPermissionsPageMasterUpgradeProcess extends UpgradeProcess {
 			return;
 		}
 
-		_removeMasterLayout(layout);
+		_removeMasterLayoutPageTemplateEntry(layout);
 
 		Layout draftLayout = layout.fetchDraftLayout();
 
 		if (draftLayout != null) {
-			_removeMasterLayout(draftLayout);
+			_removeMasterLayoutPageTemplateEntry(draftLayout);
 		}
 	}
 
