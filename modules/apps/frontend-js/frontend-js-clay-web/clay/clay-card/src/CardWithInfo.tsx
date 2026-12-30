@@ -25,6 +25,13 @@ interface IProps extends React.BaseHTMLAttributes<HTMLDivElement> {
 	actions?: React.ComponentProps<typeof ClayDropDownWithItems>['items'];
 
 	/**
+	 * Help text to show at the top of the dropdown menu
+	 */
+	actionsHelpText?: React.ComponentProps<
+		typeof ClayDropDownWithItems
+	>['helpText'];
+
+	/**
 	 * Props to add to the checkbox element
 	 */
 	checkboxProps?: React.HTMLAttributes<HTMLInputElement>;
@@ -137,6 +144,7 @@ interface IProps extends React.BaseHTMLAttributes<HTMLDivElement> {
 export function ClayCardWithInfo({
 	'aria-label': ariaLabel,
 	actions,
+	actionsHelpText,
 	checkboxProps = {},
 	description,
 	disabled,
@@ -292,6 +300,7 @@ export function ClayCardWithInfo({
 					{actions && (
 						<ClayLayout.ContentCol>
 							<ClayDropDownWithItems
+								helpText={actionsHelpText}
 								items={actions}
 								spritemap={spritemap}
 								trigger={
