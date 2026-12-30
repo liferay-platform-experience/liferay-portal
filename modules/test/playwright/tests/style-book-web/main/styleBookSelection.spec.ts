@@ -12,7 +12,6 @@ import {masterPagesPagesTest} from '../../../fixtures/masterPagesPagesTest';
 import {pageEditorPagesTest} from '../../../fixtures/pageEditorPagesTest';
 import {pagesAdminPagesTest} from '../../../fixtures/pagesAdminPagesTest';
 import {styleBookPageTest} from '../../../fixtures/styleBookPageTest';
-import {clickAndExpectToBeVisible} from '../../../utils/clickAndExpectToBeVisible';
 import {doAndGoBack} from '../../../utils/doAndGoBack';
 import getRandomString from '../../../utils/getRandomString';
 
@@ -41,6 +40,7 @@ async function expectStyleBookToBeSelected({
 
 const test = mergeTests(
 	featureFlagsTest({
+		'LPD-57283': {enabled: true},
 		'LPD-76864': {enabled: true},
 	}),
 	isolatedSiteTest,
@@ -143,23 +143,13 @@ test(
 
 				await pagesAdminPage.goToDesignTabConfiguration(pageName);
 
-				const styleBookTextbox = page.getByRole('textbox', {
-					name: 'Style Book',
-				});
-
-				await clickAndExpectToBeVisible({
-					autoClick: true,
-					target: page
-						.frameLocator('iframe[title="Select Style Book"]')
-						.getByRole('button', {
-							name: `Select ${STYLE_BOOK_NAME}`,
-						}),
-					trigger: styleBookTextbox,
-				});
+				await pagesAdminPage.selectStyleBook(STYLE_BOOK_NAME);
 
 				await pagesAdminPage.saveConfiguration();
 
-				await expect(styleBookTextbox).toHaveValue(STYLE_BOOK_NAME);
+				await expect(pagesAdminPage.styleBookTextbox).toHaveValue(
+					STYLE_BOOK_NAME
+				);
 			});
 
 			await test.step('Assert the style book is applied to the page', async () => {
@@ -197,34 +187,36 @@ test(
 			await pagesAdminPage.clickOnTab('Design');
 		});
 
-		const frame = page
-			.frameLocator('iframe[title="Select Style Book"]')
-			.getByRole('main');
-
-		const textbox = page.getByRole('textbox', {name: 'Style Book'});
-
 		await test.step('Assert only CMS style books are available when it is the selected theme', async () => {
 			await pagesAdminPage.changeTheme('CMS');
 
-			await clickAndExpectToBeVisible({target: frame, trigger: textbox});
+			await pagesAdminPage.openStyleBookSelector();
 
-			await expect(frame.getByRole('button')).toHaveCount(1);
-			await expect(textbox).toHaveValue('Styles from CMS Theme');
+			await expect(
+				pagesAdminPage.selectStyleBookDialog.getByRole('radio')
+			).toHaveCount(1);
+			await expect(pagesAdminPage.styleBookTextbox).toHaveValue(
+				'Styles from CMS Theme'
+			);
 
-			await page.getByRole('button', {name: 'Close'}).click();
+			await pagesAdminPage.selectStyleBookDialog
+				.getByLabel('Close')
+				.click();
 		});
 
 		await test.step('Assert only Classic style books are available when it is the selected theme', async () => {
 			await pagesAdminPage.changeTheme('Classic');
 
-			await clickAndExpectToBeVisible({target: frame, trigger: textbox});
+			await pagesAdminPage.openStyleBookSelector();
 
-			await expect(frame.getByRole('button')).toHaveCount(2);
-			await expect(textbox).toHaveValue('Styles from Classic Theme');
+			await expect(
+				pagesAdminPage.selectStyleBookDialog.getByRole('radio')
+			).toHaveCount(2);
+			await expect(pagesAdminPage.styleBookTextbox).toHaveValue(
+				'Styles from Classic Theme'
+			);
 
-			await frame
-				.getByRole('button', {name: `Select ${STYLE_BOOK_NAME}`})
-				.click();
+			await pagesAdminPage.selectStyleBook(STYLE_BOOK_NAME);
 
 			await pagesAdminPage.saveConfiguration();
 
