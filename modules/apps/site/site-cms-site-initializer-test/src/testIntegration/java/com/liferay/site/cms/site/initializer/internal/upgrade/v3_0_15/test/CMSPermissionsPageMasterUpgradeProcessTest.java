@@ -20,6 +20,7 @@ import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.util.CompanyTestUtil;
 import com.liferay.portal.kernel.upgrade.UpgradeProcess;
+import com.liferay.portal.kernel.util.UnicodeProperties;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
@@ -67,20 +68,26 @@ public class CMSPermissionsPageMasterUpgradeProcessTest {
 			group.getGroupId(), false, "/permissions");
 
 		// The site initializer does not add a master to the permissions page
+		// and hides the theme's header and footer
 
-		_assertMasterLayoutPageTemplateEntryERC(StringPool.BLANK, layout);
+		_assertLayout(StringPool.BLANK, Boolean.FALSE.toString(), layout);
 
-		// Upgrading removes the master from the permissions page
+		// Upgrading removes the master from the permissions page and hides
+		// the theme's header and footer
 
 		LayoutPageTemplateEntry masterLayoutPageTemplateEntry =
 			_layoutPageTemplateEntryLocalService.fetchLayoutPageTemplateEntry(
 				group.getGroupId(), "cms-basic-master");
 
-		_setMasterLayoutPageTemplateEntryERC(
+		_updateLayout(
 			masterLayoutPageTemplateEntry.getExternalReferenceCode(), layout);
+		_updateLayout(
+			masterLayoutPageTemplateEntry.getExternalReferenceCode(),
+			layout.fetchDraftLayout());
 
-		_assertMasterLayoutPageTemplateEntryERC(
-			masterLayoutPageTemplateEntry.getExternalReferenceCode(), layout);
+		_assertLayout(
+			masterLayoutPageTemplateEntry.getExternalReferenceCode(), null,
+			layout);
 
 		UpgradeProcess upgradeProcess = UpgradeTestUtil.getUpgradeStep(
 			_upgradeStepRegistrator,
@@ -89,39 +96,60 @@ public class CMSPermissionsPageMasterUpgradeProcessTest {
 
 		upgradeProcess.upgrade();
 
-		_assertMasterLayoutPageTemplateEntryERC(StringPool.BLANK, layout);
+		_assertLayout(StringPool.BLANK, Boolean.FALSE.toString(), layout);
 	}
 
-	private void _assertMasterLayoutPageTemplateEntryERC(
-		String expectedMasterLayoutPageTemplateEntryERC, Layout layout) {
+	private void _assertLayout(
+		String expectedMasterLayoutPageTemplateEntryERC,
+		String expectedThemeSettingValue, Layout layout) {
 
 		layout = _layoutLocalService.fetchLayout(layout.getPlid());
+
+		_assertLayoutAttributes(
+			expectedMasterLayoutPageTemplateEntryERC, expectedThemeSettingValue,
+			layout);
+		_assertLayoutAttributes(
+			expectedMasterLayoutPageTemplateEntryERC, expectedThemeSettingValue,
+			layout.fetchDraftLayout());
+	}
+
+	private void _assertLayoutAttributes(
+		String expectedMasterLayoutPageTemplateEntryERC,
+		String expectedThemeSettingValue, Layout layout) {
 
 		Assert.assertEquals(
 			expectedMasterLayoutPageTemplateEntryERC,
 			layout.getMasterLayoutPageTemplateEntryERC());
 
-		Layout draftLayout = layout.fetchDraftLayout();
+		UnicodeProperties typeSettingsUnicodeProperties =
+			layout.getTypeSettingsProperties();
 
 		Assert.assertEquals(
-			expectedMasterLayoutPageTemplateEntryERC,
-			draftLayout.getMasterLayoutPageTemplateEntryERC());
+			expectedThemeSettingValue,
+			typeSettingsUnicodeProperties.getProperty(
+				"lfr-theme:regular:show-footer"));
+		Assert.assertEquals(
+			expectedThemeSettingValue,
+			typeSettingsUnicodeProperties.getProperty(
+				"lfr-theme:regular:show-header"));
 	}
 
-	private void _setMasterLayoutPageTemplateEntryERC(
+	private void _updateLayout(
 			String masterLayoutPageTemplateEntryERC, Layout layout)
 		throws Exception {
 
-		_layoutLocalService.updateMasterLayoutPageTemplateEntry(
+		layout = _layoutLocalService.updateMasterLayoutPageTemplateEntry(
 			layout.getGroupId(), layout.isPrivateLayout(), layout.getLayoutId(),
 			masterLayoutPageTemplateEntryERC, StringPool.BLANK);
 
-		Layout draftLayout = layout.fetchDraftLayout();
+		UnicodeProperties typeSettingsUnicodeProperties =
+			layout.getTypeSettingsProperties();
 
-		_layoutLocalService.updateMasterLayoutPageTemplateEntry(
-			draftLayout.getGroupId(), draftLayout.isPrivateLayout(),
-			draftLayout.getLayoutId(), masterLayoutPageTemplateEntryERC,
-			StringPool.BLANK);
+		typeSettingsUnicodeProperties.remove("lfr-theme:regular:show-footer");
+		typeSettingsUnicodeProperties.remove("lfr-theme:regular:show-header");
+
+		_layoutLocalService.updateTypeSettings(
+			layout, typeSettingsUnicodeProperties.toString());
 	}
 
 	private static Company _company;

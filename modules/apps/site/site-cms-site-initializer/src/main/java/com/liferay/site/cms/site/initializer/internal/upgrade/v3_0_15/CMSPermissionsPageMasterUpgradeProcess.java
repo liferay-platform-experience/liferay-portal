@@ -13,6 +13,7 @@ import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.upgrade.UpgradeProcess;
+import com.liferay.portal.kernel.util.UnicodeProperties;
 
 /**
  * @author Patrick Yeo
@@ -34,12 +35,25 @@ public class CMSPermissionsPageMasterUpgradeProcess extends UpgradeProcess {
 		_companyLocalService.forEachCompanyId(this::_upgradeCompany);
 	}
 
-	private void _removeMasterLayoutPageTemplateEntry(Layout layout)
+	private Layout _clearMasterLayoutPageTemplateEntry(Layout layout)
 		throws Exception {
 
-		_layoutLocalService.updateMasterLayoutPageTemplateEntry(
+		return _layoutLocalService.updateMasterLayoutPageTemplateEntry(
 			layout.getGroupId(), layout.isPrivateLayout(), layout.getLayoutId(),
 			StringPool.BLANK, StringPool.BLANK);
+	}
+
+	private void _hideThemeHeaderAndFooter(Layout layout) throws Exception {
+		UnicodeProperties typeSettingsUnicodeProperties =
+			layout.getTypeSettingsProperties();
+
+		typeSettingsUnicodeProperties.setProperty(
+			"lfr-theme:regular:show-footer", Boolean.FALSE.toString());
+		typeSettingsUnicodeProperties.setProperty(
+			"lfr-theme:regular:show-header", Boolean.FALSE.toString());
+
+		_layoutLocalService.updateTypeSettings(
+			layout, typeSettingsUnicodeProperties.toString());
 	}
 
 	private void _upgradeCompany(long companyId) throws Exception {
@@ -57,13 +71,19 @@ public class CMSPermissionsPageMasterUpgradeProcess extends UpgradeProcess {
 			return;
 		}
 
-		_removeMasterLayoutPageTemplateEntry(layout);
+		_upgradeLayout(layout);
 
 		Layout draftLayout = layout.fetchDraftLayout();
 
 		if (draftLayout != null) {
-			_removeMasterLayoutPageTemplateEntry(draftLayout);
+			_upgradeLayout(draftLayout);
 		}
+	}
+
+	private void _upgradeLayout(Layout layout) throws Exception {
+		layout = _clearMasterLayoutPageTemplateEntry(layout);
+
+		_hideThemeHeaderAndFooter(layout);
 	}
 
 	private final CompanyLocalService _companyLocalService;
