@@ -10,6 +10,7 @@ import {featureFlagsTest} from '../../../fixtures/featureFlagsTest';
 import {loginTest} from '../../../fixtures/loginTest';
 import {checkAccessibility} from '../../../utils/checkAccessibility';
 import getRandomString from '../../../utils/getRandomString';
+import {expectNavigationMenusToBeHidden} from '../../../utils/productMenu';
 import {waitForAlert} from '../../../utils/waitForAlert';
 import {designLibrariesPageTest} from './fixtures/designLibrariesPageTest';
 
@@ -300,7 +301,7 @@ test(
 
 test(
 	'Can view and edit a design library settings',
-	{tag: '@LPD-79533'},
+	{tag: ['@LPD-123008', '@LPD-79533']},
 	async ({apiHelpers, designLibrariesPage, page}) => {
 
 		// Create a design library
@@ -318,6 +319,8 @@ test(
 
 		await expect(headerTitle).toBeVisible();
 		await expect(headerTitle).toHaveText(`${designLibrary.name} Settings`);
+
+		await expectNavigationMenusToBeHidden(page);
 
 		await expect(page.getByRole('textbox', {name: 'Name'})).toHaveValue(
 			designLibrary.name

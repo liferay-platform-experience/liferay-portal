@@ -9,12 +9,13 @@ import {languageOverridePageTest} from '../../../fixtures/languageOverridePageTe
 import {loginTest} from '../../../fixtures/loginTest';
 import {TLanguageKey} from '../../../pages/portal-language-override-web/LanguageOverridePage';
 import getRandomString from '../../../utils/getRandomString';
+import {expectNavigationMenusToBeHidden} from '../../../utils/productMenu';
 
 export const test = mergeTests(loginTest(), languageOverridePageTest);
 
 test(
 	'Can remove language translations',
-	{tag: '@LPD-55263'},
+	{tag: ['@LPD-123008', '@LPD-55263']},
 	async ({languageOverridePage, page}) => {
 		const languageKey1: TLanguageKey = {
 			key: getRandomString(),
@@ -164,6 +165,10 @@ test(
 				'en-US',
 				''
 			);
+		});
+
+		await test.step('Assert that the navigation menus are hidden', async () => {
+			await expectNavigationMenusToBeHidden(page);
 		});
 	}
 );

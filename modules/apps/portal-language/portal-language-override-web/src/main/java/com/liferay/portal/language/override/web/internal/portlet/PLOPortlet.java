@@ -184,7 +184,8 @@ public class PLOPortlet extends MVCPortlet {
 				renderRequest, renderResponse);
 		}
 		else if (path.equals("/edit_plo_entry.jsp")) {
-			return _editDisplayContextFactory.create(renderRequest);
+			return _editDisplayContextFactory.create(
+				renderRequest, renderResponse);
 		}
 
 		return null;

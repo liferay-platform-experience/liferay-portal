@@ -38,6 +38,10 @@ function getGlobalMenuButton(page: Page) {
 	return page.locator('[data-qa-id="globalMenu"]');
 }
 
+function getGlobalMenuButtonOrPlaceholder(page: Page) {
+	return page.getByRole('button', {name: 'Applications Menu'});
+}
+
 function getProductMenu(page: Page) {
 	return page
 		.getByLabel('Product Menu', {exact: true})
@@ -46,6 +50,10 @@ function getProductMenu(page: Page) {
 
 export function getSidebarToggler(page: Page) {
 	return page.locator('[data-qa-id="sideNavigationToggler"]');
+}
+
+function getSidebarTogglerOrPlaceholder(page: Page) {
+	return page.locator('.unified-sidebar-toggler');
 }
 
 export async function openProductMenu(page: Page) {
@@ -139,9 +147,9 @@ export async function expectTogglerToKeepItsBox(page: Page) {
 
 export async function expectNavigationMenusToBeHidden(page: Page) {
 	await expect(getProductMenu(page)).toBeHidden();
-	await expect(getSidebarToggler(page)).toBeHidden();
+	await expect(getSidebarTogglerOrPlaceholder(page)).toHaveCount(0);
 	await expect(page.getByLabel('Open Product Menu')).toBeHidden();
-	await expect(getGlobalMenuButton(page)).toBeHidden();
+	await expect(getGlobalMenuButtonOrPlaceholder(page)).toBeHidden();
 }
 
 export async function expectNavigationMenusToBePinned(page: Page) {
