@@ -21,6 +21,8 @@ export class PagesAdminPage {
 	readonly newButton: Locator;
 	readonly newTemplatePageButton: Locator;
 	readonly addPageModal: Locator;
+	readonly selectStyleBookDialog: Locator;
+	readonly styleBookTextbox: Locator;
 
 	private readonly configurationSaveButton: Locator;
 	private readonly javaScriptClientExtensionsTab: Locator;
@@ -60,6 +62,12 @@ export class PagesAdminPage {
 		);
 		this.searchButton = this.page.getByLabel('Search for', {exact: true});
 		this.searchInput = this.page.getByPlaceholder('Search for');
+		this.selectStyleBookDialog = this.page.getByRole('dialog', {
+			name: 'Select Style Book',
+		});
+		this.styleBookTextbox = this.page.getByRole('textbox', {
+			name: 'Style Book',
+		});
 		this.themeSelectorTitle = this.page.getByRole('heading', {
 			name: 'Available Themes',
 		});
@@ -312,6 +320,13 @@ export class PagesAdminPage {
 				'iframe[id="_com_liferay_layout_admin_web_portlet_GroupPagesPortlet_selectTheme_iframe_"]'
 			)
 			.getByLabel(`Select ${themeName}`, {exact: true});
+	}
+
+	async openStyleBookSelector() {
+		await clickAndExpectToBeVisible({
+			target: this.selectStyleBookDialog,
+			trigger: this.styleBookTextbox,
+		});
 	}
 
 	async openThemeSelector() {
@@ -646,6 +661,22 @@ export class PagesAdminPage {
 				'Success:The page was updated successfully.'
 			);
 		}
+	}
+
+	async selectStyleBook(styleBookName: string) {
+		await this.openStyleBookSelector();
+
+		await this.selectStyleBookDialog
+			.getByRole('radio', {name: `Select ${styleBookName}`})
+			.check();
+
+		await clickAndExpectToBeHidden({
+			target: this.selectStyleBookDialog,
+			trigger: this.selectStyleBookDialog.getByRole('button', {
+				exact: true,
+				name: 'Select',
+			}),
+		});
 	}
 
 	async selectThemeCSSClientExtension(clientExtensionName: string) {
