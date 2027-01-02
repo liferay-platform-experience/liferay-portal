@@ -42,6 +42,7 @@ import com.liferay.site.cms.site.initializer.internal.upgrade.v3_0_11.CMSObjectE
 import com.liferay.site.cms.site.initializer.internal.upgrade.v3_0_12.CMSPageBarEscapeRedirectUpgradeProcess;
 import com.liferay.site.cms.site.initializer.internal.upgrade.v3_0_13.CMSSidebarFragmentUpgradeProcess;
 import com.liferay.site.cms.site.initializer.internal.upgrade.v3_0_14.CMSPageBarContentHubUpgradeProcess;
+import com.liferay.site.cms.site.initializer.internal.upgrade.v3_0_15.CMSPermissionsPageMasterUpgradeProcess;
 import com.liferay.site.cms.site.initializer.internal.upgrade.v3_0_2.CMSAdministratorRoleUpgradeProcess;
 import com.liferay.site.cms.site.initializer.internal.upgrade.v3_0_3.CMSFileTypeDisplayPageUpgradeProcess;
 import com.liferay.site.cms.site.initializer.internal.upgrade.v3_0_4.CMSFileTypeFriendlyURLUpgradeProcess;
@@ -190,6 +191,11 @@ public class SiteCMSSiteInitializerUpgradeStepRegistrator
 				_companyLocalService, _fragmentCollectionLocalService,
 				_fragmentEntryLinkLocalService, _fragmentEntryLocalService,
 				_groupLocalService, _portletFileRepository));
+
+		registry.register(
+			"3.0.14", "3.0.15",
+			new CMSPermissionsPageMasterUpgradeProcess(
+				_companyLocalService, _groupLocalService, _layoutLocalService));
 	}
 
 	@Reference
