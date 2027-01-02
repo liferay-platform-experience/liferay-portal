@@ -147,6 +147,10 @@
 
 .modal-content {
 	@include clay-map-to-css($modal-content);
+
+	@include media-breakpoint-up(sm) {
+		max-height: calc(100vh - #{$modal-dialog-margin-y-sm-up} * 2);
+	}
 }
 
 .modal-header {
@@ -335,6 +339,7 @@
 
 		border-width: $modal-content-border-width;
 		height: 100%;
+		max-height: none;
 
 		@include clay-scale-component {
 			@include border-radius(0);
@@ -369,6 +374,7 @@
 
 			border-width: 0;
 			height: 100%;
+			max-height: none;
 		}
 	}
 }

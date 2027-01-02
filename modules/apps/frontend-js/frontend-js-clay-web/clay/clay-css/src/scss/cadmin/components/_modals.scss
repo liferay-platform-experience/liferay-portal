@@ -133,6 +133,10 @@
 
 .modal-content {
 	@include clay-map-to-css($cadmin-modal-content);
+
+	@include media-breakpoint-up(sm, $cadmin-grid-breakpoints) {
+		max-height: calc(100vh - #{$cadmin-modal-dialog-margin-y-sm-up} * 2);
+	}
 }
 
 .modal-header,
@@ -331,6 +335,7 @@
 
 		border-width: $cadmin-modal-content-border-width;
 		height: 100%;
+		max-height: none;
 
 		@include clay-scale-component {
 			@include border-radius(0);
@@ -365,6 +370,7 @@
 
 			border-width: 0;
 			height: 100%;
+			max-height: none;
 		}
 	}
 }
